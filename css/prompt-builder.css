@@ -170,6 +170,15 @@
   line-height: 1.4;
 }
 
+.pb-option[hidden],
+.pb-field[hidden] {
+  display: none;
+}
+
+.pb-field + .pb-field {
+  margin-top: 12px;
+}
+
 .pb-options-nested {
   padding-top: 2px;
   border-top: 1px dotted rgba(156, 56, 42, 0.22);
@@ -189,10 +198,9 @@
   margin-bottom: 6px;
 }
 
-.pb-field textarea {
+.pb-field textarea,
+.pb-field input[type="text"] {
   width: 100%;
-  resize: vertical;
-  min-height: 72px;
   padding: 10px 12px;
   border: 1px solid rgba(42, 32, 24, 0.22);
   border-radius: 3px;
@@ -203,7 +211,13 @@
   line-height: 1.4;
 }
 
-.pb-field textarea:focus {
+.pb-field textarea {
+  resize: vertical;
+  min-height: 72px;
+}
+
+.pb-field textarea:focus,
+.pb-field input[type="text"]:focus {
   outline: 2px solid rgba(138, 42, 34, 0.45);
   outline-offset: 1px;
 }

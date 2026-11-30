@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Co-Lab Conversancy Practice — build a prompt that simulates a discussion-based assessment with a teacher and classmates." />
+  <title>Conversancy Practice · AI Co-Lab Vibe-rary</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Special+Elite&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="css/vibe-rary.css" />
+  <link rel="stylesheet" href="css/prompt-builder.css" />
+  <script src="scripts/view-transitions.js"></script>
+</head>
+<body class="pb-page">
+  <div class="lib">
+    <div class="lib-inner pb-inner">
+      <header class="masthead pb-masthead">
+        <div class="masthead-grid">
+          <div class="crest">
+            <a class="crest-link" href="https://educolab.org/" target="_blank" rel="noopener noreferrer" title="AI Co-Lab — educolab.org">
+              <img src="assets/ai-co-lab-logo.png" alt="AI Co-Lab" decoding="async" />
+            </a>
+          </div>
+          <div class="masthead-title">
+            <p class="masthead-kicker">AI Co-Lab · Prompt Studio · MMXXVI</p>
+            <h1 class="masthead-name"><span class="masthead-name-inner">Conversancy Practice</span></h1>
+            <div class="masthead-rule" aria-hidden="true">
+              <span class="line"></span>
+              <span class="ornament">❦</span>
+              <span class="line"></span>
+            </div>
+            <p class="masthead-tag">
+              Build a prompt that simulates a discussion-based assessment. Anything you leave blank, the AI will ask the student first.
+            </p>
+          </div>
+          <div class="masthead-meta">
+            <a class="masthead-link" href="index.html">← Vibe-rary</a>
+            <a class="masthead-link" href="prompt-builder.html">Prompt Builder</a>
+            <a class="masthead-link" href="https://educolab.org/" target="_blank" rel="noopener noreferrer">Co-Lab · home</a>
+          </div>
+        </div>
+      </header>
+
+      <main class="pb-main">
+        <div class="pb-layout">
+          <form class="pb-menu" id="cv-form" autocomplete="off">
+            <section class="pb-section">
+              <h2 class="pb-section-title">Student &amp; subject <span class="pb-optional">(blank = AI asks the student)</span></h2>
+              <label class="pb-field">
+                <span class="pb-field-label">Grade / level</span>
+                <input type="text" id="cv-level" placeholder="e.g. 10th grade" />
+              </label>
+              <label class="pb-field">
+                <span class="pb-field-label">Subject / course</span>
+                <input type="text" id="cv-subject" placeholder="e.g. Honors Chemistry, American Literature, Spanish III" />
+              </label>
+              <label class="pb-field">
+                <span class="pb-field-label">What are students studying?</span>
+                <textarea id="cv-focus" rows="2" placeholder="e.g. The Great Gatsby, ch. 1–5 · Stoichiometry unit · Causes of WWI"></textarea>
+              </label>
+              <label class="pb-field">
+                <span class="pb-field-label">Focus areas / concepts</span>
+                <textarea id="cv-topics" rows="2" placeholder="Leave blank to use the subject suggestions below"></textarea>
+              </label>
+              <p class="pb-section-note" style="margin-top: 12px;">Subject suggestions (used when focus areas are blank)</p>
+              <div class="pb-options pb-options-grid" id="preset-options" role="radiogroup" aria-label="Subject preset"></div>
+            </section>
+
+            <section class="pb-section">
+              <h2 class="pb-section-title">Conversation format</h2>
+              <div class="pb-options" role="radiogroup" aria-label="Format">
+                <label class="pb-option">
+                  <input type="radio" name="format" value="1on1" />
+                  <span class="pb-option-body"><strong>One-on-one</strong><em>Teacher and student.</em></span>
+                </label>
+                <label class="pb-option">
+                  <input type="radio" name="format" value="1on2" />
+                  <span class="pb-option-body"><strong>One-on-two</strong><em>Teacher, one simulated classmate, and the student.</em></span>
+                </label>
+                <label class="pb-option">
+                  <input type="radio" name="format" value="group" checked />
+                  <span class="pb-option-body"><strong>Small group</strong><em>Teacher, two classmates (one grounds, one challenges), and the student.</em></span>
+                </label>
+                <label class="pb-option">
+                  <input type="radio" name="format" value="class" />
+                  <span class="pb-option-body"><strong>Full class of 12 — formative</strong><em>Teacher, 10 classmates with distinct personalities, and the student.</em></span>
+                </label>
+              </div>
+              <p class="pb-section-note" style="margin-top: 12px;">Teacher's role</p>
+              <div class="pb-options" role="radiogroup" aria-label="Teacher role">
+                <label class="pb-option">
+                  <input type="radio" name="teacher-role" value="participant" checked />
+                  <span class="pb-option-body"><strong>Active participant</strong><em>Shares ideas, asks occasional questions.</em></span>
+                </label>
+                <label class="pb-option">
+                  <input type="radio" name="teacher-role" value="facilitator" />
+                  <span class="pb-option-body"><strong>Light facilitator</strong><em>Mostly listens; redirects and draws people out.</em></span>
+                </label>
+                <label class="pb-option">
+                  <input type="radio" name="teacher-role" value="prober" />
+                  <span class="pb-option-body"><strong>Probing assessor</strong><em>Presses for evidence and precision — still a conversation.</em></span>
+                </label>
+              </div>
+              <label class="pb-field" id="names-field" style="margin-top: 12px;">
+                <span class="pb-field-label">Classmate names <span class="pb-optional">(optional)</span></span>
+                <input type="text" id="cv-names" placeholder="Leave blank and the AI will choose" />
+              </label>
+              <p class="pb-section-note" style="margin-top: 12px;">Length</p>
+              <div class="pb-options pb-options-grid" role="radiogroup" aria-label="Length">
+                <label class="pb-option"><input type="radio" name="length" value="3–5" /><span class="pb-option-body"><strong>3–5 min</strong></span></label>
+                <label class="pb-option"><input type="radio" name="length" value="5–10" checked /><span class="pb-option-body"><strong>5–10 min</strong></span></label>
+                <label class="pb-option"><input type="radio" name="length" value="10–15" /><span class="pb-option-body"><strong>10–15 min</strong></span></label>
+              </div>
+            </section>
+
+            <section class="pb-section">
+              <h2 class="pb-section-title">Grading scale</h2>
+              <div class="pb-options" role="radiogroup" aria-label="Grading scale">
+                <label class="pb-option">
+                  <input type="radio" name="scale" value="pomfret" checked />
+                  <span class="pb-option-body"><strong>Pomfret 0–4</strong><em>Not Yet Evident → Excelling Beyond the Standard.</em></span>
+                </label>
+                <label class="pb-option">
+                  <input type="radio" name="scale" value="af" />
+                  <span class="pb-option-body"><strong>A–F letter grade</strong></span>
+                </label>
+                <label class="pb-option">
+                  <input type="radio" name="scale" value="tier" />
+                  <span class="pb-option-body"><strong>S–F tier list</strong></span>
+                </label>
+                <label class="pb-option">
+                  <input type="radio" name="scale" value="custom" />
+                  <span class="pb-option-body"><strong>My own rubric</strong><em>Paste it below, or the AI asks for it.</em></span>
+                </label>
+                <label class="pb-option">
+                  <input type="radio" name="scale" value="none" />
+                  <span class="pb-option-body"><strong>No score</strong><em>Feedback only.</em></span>
+                </label>
+              </div>
+              <label class="pb-field" id="rubric-field" style="margin-top: 12px;" hidden>
+                <span class="pb-field-label">Your rubric</span>
+                <textarea id="cv-rubric" rows="4" placeholder="Paste levels and descriptors"></textarea>
+              </label>
+            </section>
+
+            <section class="pb-section">
+              <h2 class="pb-section-title">AI tool &amp; options</h2>
+              <div class="pb-options pb-options-grid" role="radiogroup" aria-label="AI tool">
+                <label class="pb-option"><input type="radio" name="tool" value="claude" checked /><span class="pb-option-body"><strong>Claude</strong></span></label>
+                <label class="pb-option"><input type="radio" name="tool" value="chatgpt" /><span class="pb-option-body"><strong>ChatGPT</strong></span></label>
+                <label class="pb-option"><input type="radio" name="tool" value="gemini" /><span class="pb-option-body"><strong>Gemini</strong></span></label>
+                <label class="pb-option"><input type="radio" name="tool" value="other" /><span class="pb-option-body"><strong>Other</strong></span></label>
+              </div>
+              <div class="pb-options" style="margin-top: 12px;">
+                <label class="pb-option pb-check">
+                  <input type="checkbox" name="voice" />
+                  <span class="pb-option-body"><strong>Voice-mode friendly</strong><em>Short spoken turns, no formatting — for talking out loud.</em></span>
+                </label>
+                <label class="pb-option pb-check">
+                  <input type="checkbox" name="target-lang" />
+                  <span class="pb-option-body"><strong>Target-language conversation</strong><em>World-language classes; feedback stays in English.</em></span>
+                </label>
+                <label class="pb-field" id="lang-field" hidden>
+                  <span class="pb-field-label">Language &amp; level</span>
+                  <input type="text" id="cv-lang" placeholder="e.g. Spanish, intermediate-mid" />
+                </label>
+                <label class="pb-option pb-check">
+                  <input type="checkbox" name="share" checked />
+                  <span class="pb-option-body"><strong>Summary for the teacher</strong><em>A short, copyable recap after the evaluation.</em></span>
+                </label>
+              </div>
+            </section>
+          </form>
+
+          <aside class="pb-output" aria-label="Assembled prompt">
+            <div class="pb-output-head">
+              <h2 class="pb-output-title">Your prompt</h2>
+              <div class="pb-output-actions">
+                <button type="button" class="pb-btn pb-btn-ghost" id="select-all-btn" title="Select prompt text">Select</button>
+                <button type="button" class="pb-btn pb-btn-primary" id="copy-btn">Copy prompt</button>
+              </div>
+            </div>
+            <p class="pb-output-lede">Students paste this into a new AI chat. It updates as you change the menu.</p>
+            <pre class="pb-prompt" id="prompt-preview" tabindex="0" aria-live="polite"></pre>
+            <div class="pb-output-foot">
+              <p class="pb-copy-status" id="copy-status" role="status" aria-live="polite"></p>
+              <button type="button" class="pb-btn pb-btn-primary" id="copy-btn-bottom">Copy prompt</button>
+            </div>
+          </aside>
+        </div>
+      </main>
+
+      <footer class="lib-footer">
+        <div class="lib-footer-rule">
+          <span class="line"></span>
+          <span class="ornament">❦</span>
+          <span class="line"></span>
+        </div>
+        <p>AI Co-Lab Conversancy Practice · <a href="index.html">back to the Vibe-rary</a></p>
+      </footer>
+    </div>
+  </div>
+
+  <script src="scripts/conversancy-data.js"></script>
+  <script src="scripts/conversancy-blocks.js"></script>
+  <script src="scripts/conversancy-builder.js"></script>
+</body>
+</html>
