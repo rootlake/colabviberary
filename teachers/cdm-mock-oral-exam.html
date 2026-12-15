@@ -1,0 +1,3981 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CDM Mock Oral Exam</title>
+  <!-- Warm editorial typography (gracefully falls back to system serif/sans if offline) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- Pinned CDN libraries: pdf.js for local Support PDF reading & rendering, jsPDF for local PDF report generation -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <style>
+    :root {
+      /* LFNY-inspired palette: Red + Blue blending into Purple on warm paper */
+      --lfny-blue: #1D3566;
+      --lfny-blue-soft: #EBF0F9;
+      --lfny-purple: #6A2C70;
+      --lfny-purple-hover: #542059;
+      --lfny-purple-soft: #F5ECF7;
+      --lfny-red: #C62B3D;
+      --lfny-red-hover: #A52130;
+      --lfny-red-soft: #FDEEEF;
+
+      --bg: #FAF6F0;
+      --surface: #FFFDF9;
+      --surface-alt: #F4EFE7;
+      --text: #221C29;
+      --text-muted: #5F5669;
+      --border: #E5DDD2;
+      --border-strong: #D4C8B8;
+
+      --primary: var(--lfny-purple);
+      --primary-hover: var(--lfny-purple-hover);
+      --primary-text: #FFFFFF;
+
+      --warn-bg: #FFF5E6;
+      --warn-border: #D9822B;
+      --warn-text: #7A4100;
+      --danger-bg: var(--lfny-red-soft);
+      --danger-border: var(--lfny-red);
+      --danger-text: #8C1927;
+      --ok-bg: #ECF7F1;
+      --ok-border: #2D7A56;
+      --ok-text: #1B4F37;
+
+      --filler-bg: #FCE2E6;
+      --filler-text: #8C1927;
+
+      --focus: #6A2C70;
+      --shadow-sm: 0 4px 16px rgba(42, 26, 56, 0.05);
+      --shadow: 0 12px 34px rgba(42, 26, 56, 0.07), 0 2px 6px rgba(42, 26, 56, 0.04);
+      --radius: 20px;
+      --radius-md: 14px;
+      --radius-pill: 999px;
+      --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-serif: "Fraunces", Georgia, "Times New Roman", serif;
+    }
+
+    [data-theme="dark"] {
+      --lfny-blue: #8FB2F2;
+      --lfny-blue-soft: #1E2842;
+      --lfny-purple: #B976C9;
+      --lfny-purple-hover: #CC90DB;
+      --lfny-purple-soft: #2D1F36;
+      --lfny-red: #EE6C7C;
+      --lfny-red-hover: #F48794;
+      --lfny-red-soft: #3B1D26;
+
+      --bg: #14111B;
+      --surface: #1D1928;
+      --surface-alt: #262134;
+      --text: #F6F1EA;
+      --text-muted: #B8AEC4;
+      --border: #362F47;
+      --border-strong: #4A415E;
+
+      --primary: #B976C9;
+      --primary-hover: #CC90DB;
+      --primary-text: #170E1C;
+
+      --warn-bg: #352716;
+      --warn-border: #E29B47;
+      --warn-text: #FCD59C;
+      --danger-bg: #3B1D26;
+      --danger-border: #EE6C7C;
+      --danger-text: #FFB8C1;
+      --ok-bg: #183228;
+      --ok-border: #52B788;
+      --ok-text: #A8E6C5;
+
+      --filler-bg: #4A202D;
+      --filler-text: #FFB8C1;
+
+      --focus: #CC90DB;
+      --shadow-sm: 0 4px 16px rgba(0, 0, 0, 0.25);
+      --shadow: 0 14px 36px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(ellipse 60% 45% at 6% 4%, rgba(198, 43, 61, 0.08), transparent 65%),
+        radial-gradient(ellipse 55% 45% at 94% 8%, rgba(29, 53, 102, 0.09), transparent 65%),
+        radial-gradient(ellipse 50% 40% at 50% 100%, rgba(106, 44, 112, 0.06), transparent 70%);
+      background-attachment: fixed;
+      color: var(--text);
+      line-height: 1.62;
+      font-size: 16px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    [data-theme="dark"] body {
+      background-image:
+        radial-gradient(ellipse 60% 45% at 6% 4%, rgba(238, 108, 124, 0.11), transparent 65%),
+        radial-gradient(ellipse 55% 45% at 94% 8%, rgba(143, 178, 242, 0.12), transparent 65%),
+        radial-gradient(ellipse 50% 40% at 50% 100%, rgba(185, 118, 201, 0.10), transparent 70%);
+    }
+
+    a { color: var(--primary); }
+
+    :focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .tricolor-ribbon {
+      height: 5px;
+      width: 100%;
+      background: linear-gradient(90deg, #1D3566 0%, #6A2C70 50%, #C62B3D 100%);
+    }
+
+    /* Header & Stepper */
+    .topbar {
+      background: rgba(255, 253, 249, 0.88);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    [data-theme="dark"] .topbar {
+      background: rgba(29, 25, 40, 0.88);
+    }
+
+    .topbar-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-mark {
+      width: 40px;
+      height: 40px;
+      flex-shrink: 0;
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.15;
+    }
+
+    .brand-title {
+      font-family: var(--font-serif);
+      font-weight: 700;
+      font-size: 1.24rem;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .brand-sub {
+      font-size: 0.74rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--lfny-purple);
+      margin-top: 2px;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .stepper-wrap { padding: 14px 24px 0; }
+
+    .stepper {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-pill);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .step-btn {
+      flex: 1 0 auto;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 8px 16px;
+      min-height: 44px;
+      border: none;
+      border-radius: var(--radius-pill);
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .step-btn:hover:not(:disabled) {
+      background: var(--surface-alt);
+      color: var(--text);
+    }
+
+    .step-btn.active {
+      background: linear-gradient(135deg, #1D3566 0%, #6A2C70 100%);
+      color: #FFFFFF;
+      box-shadow: 0 4px 12px rgba(106, 44, 112, 0.24);
+    }
+
+    [data-theme="dark"] .step-btn.active {
+      background: linear-gradient(135deg, #3D5B99 0%, #8E4499 100%);
+      color: #FFFFFF;
+    }
+
+    .step-btn.completed { color: var(--text); }
+    .step-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .step-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.76rem;
+      background: var(--surface-alt);
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .step-btn.active .step-num {
+      background: rgba(255, 255, 255, 0.22);
+      color: #FFFFFF;
+    }
+
+    .step-btn.completed .step-num {
+      background: var(--lfny-blue-soft);
+      color: var(--lfny-blue);
+    }
+
+    /* Main Container */
+    main {
+      max-width: 1180px;
+      margin: 26px auto 72px;
+      padding: 0 24px;
+    }
+
+    .screen {
+      display: none;
+      animation: fadeUp 0.28s ease-out;
+    }
+    .screen.active { display: block; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 32px;
+      box-shadow: var(--shadow);
+      margin-bottom: 24px;
+    }
+
+    .screen-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--lfny-red);
+      margin-bottom: 6px;
+    }
+
+    .screen-eyebrow::before {
+      content: "";
+      display: inline-block;
+      width: 18px;
+      height: 3px;
+      border-radius: 3px;
+      background: linear-gradient(90deg, var(--lfny-red), var(--lfny-purple));
+    }
+
+    h1 {
+      font-family: var(--font-serif);
+      font-size: 2rem;
+      font-weight: 600;
+      margin: 0 0 12px;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      color: var(--lfny-blue);
+    }
+
+    h2 {
+      font-family: var(--font-serif);
+      font-size: 1.38rem;
+      font-weight: 600;
+      margin: 0 0 14px;
+      letter-spacing: -0.01em;
+      color: var(--lfny-blue);
+    }
+
+    h3 {
+      font-family: var(--font-sans);
+      font-size: 1.02rem;
+      font-weight: 700;
+      margin: 0 0 8px;
+      color: var(--text);
+    }
+
+    p { margin: 0 0 12px; }
+    p:last-child { margin-bottom: 0; }
+
+    .muted { color: var(--text-muted); font-size: 0.94rem; }
+    .small { font-size: 0.86rem; }
+
+    /* Soft Organic Notices */
+    .notice {
+      padding: 16px 20px;
+      border-radius: var(--radius-md);
+      background: var(--lfny-blue-soft);
+      border: 1px solid rgba(29, 53, 102, 0.14);
+      margin-bottom: 18px;
+      font-size: 0.95rem;
+      color: var(--text);
+    }
+
+    .notice.welcome {
+      background: linear-gradient(135deg, var(--lfny-blue-soft) 0%, var(--lfny-purple-soft) 100%);
+      border-color: rgba(106, 44, 112, 0.16);
+    }
+
+    .notice.warn {
+      background: var(--warn-bg);
+      border-color: rgba(217, 130, 43, 0.35);
+      color: var(--warn-text);
+    }
+
+    .notice.danger {
+      background: var(--danger-bg);
+      border-color: rgba(198, 43, 61, 0.32);
+      color: var(--danger-text);
+    }
+
+    .notice.ok {
+      background: var(--ok-bg);
+      border-color: rgba(45, 122, 86, 0.25);
+      color: var(--ok-text);
+    }
+
+    .hidden { display: none !important; }
+
+    /* Buttons */
+    button, .btn {
+      font-family: var(--font-sans);
+      font-size: 0.95rem;
+      font-weight: 600;
+      min-height: 44px;
+      padding: 10px 20px;
+      border-radius: var(--radius-pill);
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.15s ease, background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    button:hover:not(:disabled) {
+      background: var(--surface-alt);
+      border-color: var(--lfny-purple);
+      transform: translateY(-1px);
+    }
+
+    button:active:not(:disabled) { transform: translateY(0); }
+    button:disabled { opacity: 0.48; cursor: not-allowed; transform: none; }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #6A2C70 0%, #892F67 55%, #B82E47 100%);
+      border-color: transparent;
+      color: #FFFFFF;
+      box-shadow: 0 6px 18px rgba(106, 44, 112, 0.24);
+    }
+
+    [data-theme="dark"] .btn-primary {
+      background: linear-gradient(135deg, #8E4499 0%, #B34272 60%, #D94B5E 100%);
+      color: #FFFFFF;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: linear-gradient(135deg, #58225D 0%, #752657 55%, #A1243B 100%);
+      border-color: transparent;
+      box-shadow: 0 8px 22px rgba(106, 44, 112, 0.32);
+    }
+
+    .btn-secondary-blue {
+      background: var(--lfny-blue);
+      border-color: var(--lfny-blue);
+      color: #FFFFFF;
+    }
+
+    [data-theme="dark"] .btn-secondary-blue { color: #10182B; }
+
+    .btn-secondary-blue:hover:not(:disabled) {
+      opacity: 0.92;
+      background: var(--lfny-blue);
+    }
+
+    .btn-danger {
+      background: var(--lfny-red);
+      border-color: var(--lfny-red);
+      color: #FFFFFF;
+      box-shadow: 0 6px 16px rgba(198, 43, 61, 0.22);
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      background: var(--lfny-red-hover);
+      border-color: var(--lfny-red-hover);
+    }
+
+    .btn-lg {
+      min-height: 50px;
+      padding: 12px 28px;
+      font-size: 1.02rem;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      border-color: transparent;
+      color: var(--text-muted);
+    }
+
+    .btn-ghost:hover:not(:disabled) {
+      background: var(--surface-alt);
+      border-color: transparent;
+      color: var(--lfny-purple);
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+
+    /* Form Controls */
+    .field { margin-bottom: 22px; }
+
+    label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 8px;
+      font-size: 0.95rem;
+      color: var(--text);
+    }
+
+    input[type="text"], textarea, select {
+      width: 100%;
+      padding: 12px 16px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 0.98rem;
+      line-height: 1.5;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    input[type="text"]:focus, textarea:focus, select:focus {
+      outline: none;
+      border-color: var(--lfny-purple);
+      box-shadow: 0 0 0 4px rgba(106, 44, 112, 0.12);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--lfny-purple);
+      cursor: pointer;
+    }
+
+    textarea { min-height: 150px; resize: vertical; }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 230px;
+      gap: 18px;
+    }
+
+    /* Voice Settings Panel */
+    .voice-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px 20px;
+      margin-top: 16px;
+    }
+
+    .examiner-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 12px;
+      border-radius: var(--radius-pill);
+      background: var(--lfny-purple-soft);
+      color: var(--lfny-purple);
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .voice-controls-grid {
+      display: grid;
+      grid-template-columns: 1.6fr 1fr 1fr;
+      gap: 16px;
+      align-items: end;
+      margin-top: 14px;
+    }
+
+    .slider-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    /* Dropzone & Thumbnails */
+    .dropzone {
+      border: 2px dashed rgba(106, 44, 112, 0.35);
+      border-radius: var(--radius);
+      padding: 34px 24px;
+      text-align: center;
+      background: linear-gradient(180deg, var(--surface-alt) 0%, var(--lfny-purple-soft) 100%);
+      transition: border-color 0.2s, background 0.2s, transform 0.2s;
+    }
+
+    .dropzone.dragover {
+      border-color: var(--lfny-red);
+      background: var(--lfny-red-soft);
+      transform: scale(1.005);
+    }
+
+    .thumb-grid {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-top: 16px;
+    }
+
+    .thumb-card {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px;
+      text-align: center;
+      width: 136px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .thumb-card canvas {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 8px;
+      background: #fff;
+    }
+
+    .thumb-label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-top: 8px;
+    }
+
+    /* Inline Confirm Box */
+    .inline-confirm {
+      margin-top: 14px;
+      padding: 14px 18px;
+      border-radius: var(--radius-md);
+      border: 1px solid rgba(217, 130, 43, 0.4);
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    /* Exam Split Studio (Screens 2 & 4) */
+    .studio-grid {
+      display: grid;
+      grid-template-columns: 1.08fr 0.92fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .mirror-wrap {
+      position: relative;
+      background: #171320;
+      border-radius: var(--radius);
+      overflow: hidden;
+      aspect-ratio: 16 / 10;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #E2DCF0;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .mirror-wrap video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: scaleX(-1);
+      display: block;
+    }
+
+    .mirror-pill {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      background: rgba(23, 19, 32, 0.76);
+      backdrop-filter: blur(8px);
+      color: #FAF6F0;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 6px 13px;
+      border-radius: var(--radius-pill);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      z-index: 2;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .mirror-pill::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #8FB2F2;
+    }
+
+    .cam-off-msg { padding: 24px; text-align: center; font-size: 0.95rem; }
+
+    /* Clock & Progress */
+    .clock-panel {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin: 20px 0 12px;
+    }
+
+    .clock-main {
+      font-family: var(--font-serif);
+      font-size: 2.8rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+      line-height: 1;
+      color: var(--lfny-blue);
+    }
+
+    .clock-target {
+      font-family: var(--font-sans);
+      font-size: 1.15rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-left: 6px;
+    }
+
+    .clock-cue {
+      font-weight: 700;
+      padding: 6px 14px;
+      border-radius: var(--radius-pill);
+      font-size: 0.85rem;
+    }
+
+    .clock-cue.amber {
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      border: 1px solid var(--warn-border);
+    }
+
+    .clock-cue.red {
+      background: var(--danger-bg);
+      color: var(--danger-text);
+      border: 1px solid var(--danger-border);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      border-radius: var(--radius-pill);
+      background: var(--surface-alt);
+      overflow: hidden;
+      margin-bottom: 18px;
+      border: 1px solid var(--border);
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: var(--radius-pill);
+      background: linear-gradient(90deg, #1D3566 0%, #6A2C70 100%);
+      transition: width 0.4s linear, background 0.25s;
+    }
+
+    .progress-fill.over {
+      background: linear-gradient(90deg, #C62B3D 0%, #E0485A 100%);
+    }
+
+    /* Live Transcript Box */
+    .transcript-box {
+      min-height: 165px;
+      max-height: 280px;
+      overflow-y: auto;
+      padding: 16px 18px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--surface-alt);
+      font-size: 0.98rem;
+      line-height: 1.68;
+      white-space: pre-wrap;
+    }
+
+    .transcript-hidden-note {
+      padding: 16px 18px;
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-md);
+      background: var(--surface-alt);
+      color: var(--text-muted);
+      font-size: 0.92rem;
+      text-align: center;
+    }
+
+    .transcript-interim { color: var(--text-muted); font-style: italic; }
+
+    mark.filler-mark {
+      background: var(--filler-bg);
+      color: var(--filler-text);
+      padding: 1px 5px;
+      border-radius: 5px;
+      font-weight: 700;
+    }
+
+    /* Support Viewer */
+    .support-viewer {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      text-align: center;
+    }
+
+    .support-canvas-wrap {
+      background: #FFFFFF;
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 330px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .support-canvas-wrap canvas { max-width: 100%; height: auto; display: block; }
+
+    .support-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 12px;
+      gap: 8px;
+    }
+
+    .mobile-panel-toggle { display: none; margin-bottom: 12px; }
+
+    /* Analytics Components */
+    .analytics-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin: 18px 0 22px;
+    }
+
+    .analytics-panel {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+    }
+
+    .wpm-chart {
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+      height: 136px;
+      padding: 14px 8px 6px;
+      border-bottom: 1.5px solid var(--border-strong);
+      margin-top: 8px;
+      overflow-x: auto;
+    }
+
+    .wpm-bar-col {
+      flex: 1 0 38px;
+      max-width: 64px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      height: 100%;
+      justify-content: flex-end;
+    }
+
+    .wpm-bar-val {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .wpm-bar-fill {
+      width: 100%;
+      border-radius: 8px 8px 2px 2px;
+      background: linear-gradient(180deg, #6A2C70 0%, #1D3566 100%);
+      min-height: 6px;
+      transition: height 0.3s ease;
+    }
+
+    .wpm-bar-fill.slow { background: linear-gradient(180deg, #D9822B 0%, #B86518 100%); }
+    .wpm-bar-fill.fast { background: linear-gradient(180deg, #C62B3D 0%, #9E1F2E 100%); }
+
+    .wpm-bar-lbl {
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .chip-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: var(--radius-pill);
+      font-size: 0.84rem;
+      font-weight: 600;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .chip.ok {
+      background: var(--ok-bg);
+      border-color: rgba(45, 122, 86, 0.3);
+      color: var(--ok-text);
+    }
+
+    .chip.warn {
+      background: var(--warn-bg);
+      border-color: rgba(217, 130, 43, 0.35);
+      color: var(--warn-text);
+    }
+
+    .chip.filler {
+      background: var(--filler-bg);
+      border-color: rgba(198, 43, 61, 0.28);
+      color: var(--filler-text);
+    }
+
+    .checklist {
+      list-style: none;
+      padding: 0;
+      margin: 10px 0 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .checklist li {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.93rem;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+
+    .check-badge {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.82rem;
+      flex-shrink: 0;
+    }
+
+    .check-badge.yes {
+      background: var(--ok-bg);
+      color: var(--ok-text);
+      border: 1px solid var(--ok-border);
+    }
+
+    .check-badge.no {
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      border: 1px solid var(--warn-border);
+    }
+
+    .pace-flag {
+      display: inline-flex;
+      align-items: center;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: var(--radius-pill);
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      border: 1px solid rgba(217, 130, 43, 0.35);
+      margin-left: 8px;
+    }
+
+    /* Steps List (Screens 3 & 5) */
+    .handoff-steps {
+      list-style: none;
+      padding: 0;
+      margin: 0 0 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .handoff-step {
+      display: flex;
+      gap: 16px;
+      align-items: flex-start;
+      padding: 18px 20px;
+      background: var(--surface-alt);
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+    }
+
+    .handoff-num {
+      flex-shrink: 0;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #1D3566 0%, #6A2C70 100%);
+      color: #FFFFFF;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.9rem;
+    }
+
+    /* Interview Question Card */
+    .question-stage {
+      background: linear-gradient(135deg, var(--lfny-blue-soft) 0%, var(--lfny-purple-soft) 100%);
+      border: 1.5px solid rgba(106, 44, 112, 0.25);
+      border-radius: var(--radius);
+      padding: 24px 26px;
+      margin-bottom: 20px;
+    }
+
+    .question-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--lfny-purple);
+    }
+
+    .question-text {
+      font-family: var(--font-serif);
+      font-size: 1.45rem;
+      font-weight: 600;
+      line-height: 1.38;
+      margin: 0;
+      color: var(--text);
+    }
+
+    .answer-timer {
+      font-family: var(--font-sans);
+      font-variant-numeric: tabular-nums;
+      text-transform: none;
+      letter-spacing: 0;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: var(--radius-pill);
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .answer-timer.amber {
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      border-color: var(--warn-border);
+    }
+
+    /* Stats & Score Tables */
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .stat-card {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+    }
+
+    .stat-label {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 6px;
+    }
+
+    .stat-value {
+      font-family: var(--font-serif);
+      font-size: 1.55rem;
+      font-weight: 600;
+      color: var(--lfny-blue);
+      line-height: 1.15;
+    }
+
+    table.score-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      margin: 12px 0;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+
+    table.score-table th, table.score-table td {
+      text-align: left;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.95rem;
+    }
+
+    table.score-table th {
+      background: var(--lfny-blue-soft);
+      color: var(--lfny-blue);
+      font-weight: 700;
+    }
+
+    table.score-table tr:last-child td { border-bottom: none; }
+
+    table.score-table tr.total-row td {
+      font-weight: 700;
+      background: var(--lfny-purple-soft);
+      color: var(--lfny-purple);
+    }
+
+    .qa-log-item {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      margin-bottom: 12px;
+      background: var(--surface-alt);
+    }
+
+    .feedback-section {
+      border-bottom: 1px solid var(--border);
+      padding: 16px 0;
+    }
+
+    .feedback-section:last-child { border-bottom: none; }
+
+    .feedback-section h3 {
+      font-family: var(--font-serif);
+      font-size: 1.15rem;
+      color: var(--lfny-purple);
+    }
+
+    .teacher-panel {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      background: var(--surface-alt);
+      margin-top: 16px;
+    }
+
+    .question-edit-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .question-edit-row input { flex: 1; }
+
+    .section-divider {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 24px 0;
+    }
+
+    @media (max-width: 900px) {
+      .card { padding: 22px; }
+      .studio-grid, .form-grid, .analytics-grid, .voice-controls-grid { grid-template-columns: 1fr; }
+      .mobile-panel-toggle { display: flex; gap: 8px; }
+      .narrow-hidden { display: none; }
+      .stepper { border-radius: var(--radius-md); }
+    }
+  </style>
+</head>
+<body>
+  <div class="tricolor-ribbon" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <svg class="brand-mark" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path d="M7 29C9 16 18 8 30 9C24 14 21 22 19 34C14 35 9 33 7 29Z" fill="#1D3566" fill-opacity="0.88"/>
+          <path d="M16 35C22 25 26 17 37 13C38 24 31 35 19 36C18 36 17 35.6 16 35Z" fill="#C62B3D" fill-opacity="0.84"/>
+          <path d="M18 34C20 24 23 17 29 12C27 21 24 28 19 35C18.6 34.7 18.3 34.4 18 34Z" fill="#6A2C70" fill-opacity="0.92"/>
+        </svg>
+        <div class="brand-text">
+          <span class="brand-title">CDM Mock Oral Exam</span>
+          <span class="brand-sub">BFI · Connaissance du monde</span>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button id="themeToggleBtn" type="button" aria-label="Toggle light or dark mode">Dark mode</button>
+      </div>
+    </div>
+  </header>
+
+  <nav class="stepper-wrap" aria-label="Exam steps">
+    <div class="stepper" id="stepper">
+      <button type="button" class="step-btn active" data-step="1"><span class="step-num">1</span>Set up</button>
+      <button type="button" class="step-btn" data-step="2" disabled><span class="step-num">2</span>Presentation</button>
+      <button type="button" class="step-btn" data-step="3" disabled><span class="step-num">3</span>Get your questions</button>
+      <button type="button" class="step-btn" data-step="4" disabled><span class="step-num">4</span>Interview</button>
+      <button type="button" class="step-btn" data-step="5" disabled><span class="step-num">5</span>Get your feedback</button>
+      <button type="button" class="step-btn" data-step="6" disabled><span class="step-num">6</span>Report</button>
+    </div>
+  </nav>
+
+  <main>
+    <div id="browserWarning" class="notice danger hidden" role="alert"></div>
+
+    <!-- ==================== SCREEN 1: SET UP ==================== -->
+    <section id="screen-1" class="screen active" aria-labelledby="s1-title">
+      <div class="card">
+        <span class="screen-eyebrow">Step 1 · Preparation</span>
+        <h1 id="s1-title">Set up your mock oral exam</h1>
+        <div class="notice welcome">
+          <strong>How this works:</strong> You'll present your CDM project for 10 minutes using your Support, then get interview questions from your LLM and answer them for 10 minutes, then get a feedback report as a PDF, scored against the official CDM rubric. Allow about 35 minutes. Use Google Chrome, somewhere quiet.
+        </div>
+        <div class="notice ok">
+          <strong>Privacy:</strong> Your video is never recorded or saved. To turn your speech into text, Chrome sends your voice (not your video) to Google. Your Support and transcripts only go to your LLM when you copy and paste them yourself. Closing this tab erases everything.
+        </div>
+
+        <div class="form-grid">
+          <div class="field">
+            <label for="researchQuestionInput">Research question or project title <span aria-hidden="true">*</span></label>
+            <input type="text" id="researchQuestionInput" placeholder="e.g., To what extent does urban street art reshape civic debate in Lisbon and New York?" autocomplete="off" />
+          </div>
+          <div class="field">
+            <label for="initialsInput">Initials (optional, for report only)</label>
+            <input type="text" id="initialsInput" maxlength="10" placeholder="e.g., M.D." autocomplete="off" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Your Support document (PDF)</label>
+          <div id="pdfDropzone" class="dropzone" tabindex="0" role="region" aria-label="Upload Support PDF">
+            <input type="file" id="pdfFileInput" accept="application/pdf,.pdf" class="hidden" />
+            <button type="button" id="uploadPdfBtn" class="btn-primary btn-lg">Upload your Support (PDF)</button>
+            <p class="muted small" style="margin-top: 12px;">
+              Or drag and drop your PDF here (up to 30 MB).<br />
+              Your file stays on this computer. If your Support is in Canva or Google Docs, download it as a PDF first.
+            </p>
+          </div>
+          <div id="pdfError" class="notice danger hidden" style="margin-top: 12px;" role="alert"></div>
+          <div id="pdfStatus" class="hidden" style="margin-top: 16px;">
+            <div class="btn-row" style="justify-content: space-between;">
+              <div>
+                <strong id="pdfFileName"></strong>
+                <span class="muted" id="pdfPageCount"></span>
+              </div>
+              <button type="button" id="replacePdfBtn">Replace file</button>
+            </div>
+            <div id="pdfPageWarn" class="notice warn hidden" style="margin-top: 12px;">
+              Your Support has more than 4 pages. The official CDM Support is 1–4 pages, so double-check your export—you can still continue with this file.
+            </div>
+            <div id="pdfUnreadableWarn" class="notice warn hidden" style="margin-top: 12px;">
+              We can't read the text in this PDF. You can still continue, but at steps 3 and 5 you'll also need to attach your Support PDF in your LLM chat.
+            </div>
+            <div id="pdfThumbs" class="thumb-grid" aria-label="Support page previews"></div>
+          </div>
+        </div>
+
+        <hr class="section-divider" />
+
+        <div class="field">
+          <div class="btn-row">
+            <button type="button" id="testMediaBtn">Check my camera and microphone</button>
+            <button type="button" id="stopTestMediaBtn" class="hidden">Stop check</button>
+          </div>
+          <div id="mediaTestArea" class="hidden" style="margin-top: 16px;">
+            <div class="studio-grid">
+              <div>
+                <div class="mirror-wrap">
+                  <span class="mirror-pill">Mirror only, not recording</span>
+                  <video id="testVideo" autoplay playsinline muted></video>
+                  <div id="testCamOff" class="cam-off-msg hidden">Camera unavailable or off. Speech-to-text still works without video.</div>
+                </div>
+              </div>
+              <div>
+                <p class="small muted"><strong>Live microphone check:</strong> Say a sentence out loud to confirm Chrome hears you.</p>
+                <div id="testTranscript" class="transcript-box" style="min-height: 120px;"></div>
+                <div id="testMediaError" class="notice warn hidden" style="margin-top: 10px;"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <hr class="section-divider" />
+
+        <div>
+          <div class="btn-row" style="justify-content: space-between;">
+            <div>
+              <button type="button" id="startPresScreenBtn" class="btn-primary btn-lg" disabled>Start presentation</button>
+              <p id="startRequirementMsg" class="muted small" style="margin-top: 10px;">
+                Upload your Support PDF to begin. You must use it during the exam, so the mock exam uses it too.
+              </p>
+            </div>
+            <button type="button" id="teacherSettingsToggle" class="btn-ghost small">Teacher settings</button>
+          </div>
+
+          <div id="teacherPanel" class="teacher-panel hidden">
+            <h3>Teacher settings: Official CDM Rubric</h3>
+            <p class="muted small">Edits are saved only on this device (localStorage) and are inserted into the Step 5 feedback prompt.</p>
+            <textarea id="rubricTextarea" style="min-height: 260px; font-size: 0.9rem;"></textarea>
+            <div class="btn-row" style="margin-top: 12px;">
+              <button type="button" id="saveRubricBtn" class="btn-primary">Save rubric</button>
+              <button type="button" id="restoreRubricBtn">Restore default</button>
+              <span id="rubricSavedMsg" class="small muted"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN 2: PRESENTATION ==================== -->
+    <section id="screen-2" class="screen" aria-labelledby="s2-title">
+      <div class="card">
+        <span class="screen-eyebrow">Step 2 · Part 1</span>
+        <h1 id="s2-title">Presentation (10:00)</h1>
+        <p class="muted" id="presInstructions" style="margin-bottom: 20px;">
+          Present your project as you would in the exam. Press Start when you begin speaking and Stop when you finish.
+        </p>
+
+        <div id="presError" class="notice warn hidden" role="alert"></div>
+
+        <div class="studio-grid">
+          <div>
+            <div class="mirror-wrap">
+              <span class="mirror-pill">Mirror only, not recording</span>
+              <video id="presVideo" autoplay playsinline muted></video>
+              <div id="presCamOff" class="cam-off-msg hidden">Camera is off. Transcription still works without video.</div>
+            </div>
+
+            <div class="clock-panel">
+              <div>
+                <span id="presClock" class="clock-main">00:00</span>
+                <span class="clock-target">/ 10:00</span>
+              </div>
+              <span id="presCue" class="clock-cue hidden"></span>
+            </div>
+            <div class="progress-track" aria-hidden="true">
+              <div id="presProgress" class="progress-fill"></div>
+            </div>
+
+            <div class="btn-row" style="margin-bottom: 18px;">
+              <button type="button" id="presStartBtn" class="btn-primary btn-lg">Start presentation</button>
+              <button type="button" id="presStopBtn" class="btn-danger btn-lg hidden">Stop presentation</button>
+              <button type="button" id="presCamToggleBtn">Turn camera off</button>
+              <button type="button" id="presTranscriptToggleBtn">Hide live transcript</button>
+            </div>
+
+            <div class="mobile-panel-toggle">
+              <button type="button" id="presShowTranscriptBtn" class="btn-primary">Transcript</button>
+              <button type="button" id="presShowSupportBtn">Support PDF</button>
+            </div>
+
+            <div id="presTranscriptWrap">
+              <div class="btn-row" style="justify-content: space-between; margin-bottom: 8px;">
+                <h3 style="margin: 0;">Live transcript</h3>
+                <span class="small muted">Speech-to-text adds no punctuation.</span>
+              </div>
+              <div id="presTranscriptBox" class="transcript-box" aria-live="polite"></div>
+              <div id="presTranscriptHiddenNote" class="transcript-hidden-note hidden">
+                Live transcript is hidden to help you stay focused. Chrome is still transcribing your speech in the background.
+              </div>
+            </div>
+          </div>
+
+          <div id="presSupportWrap">
+            <h3 style="margin-bottom: 10px;">Your Support</h3>
+            <div class="support-viewer">
+              <div class="support-canvas-wrap">
+                <canvas id="presSupportCanvas"></canvas>
+              </div>
+              <div class="support-nav">
+                <button type="button" id="presPrevPageBtn">Previous</button>
+                <span id="presPageLabel" class="small muted">Page 1 of 1</span>
+                <button type="button" id="presNextPageBtn">Next</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Post-Presentation Full Analysis -->
+      <div id="presAnalysisCard" class="card hidden">
+        <h2>Presentation analysis</h2>
+        <div class="stat-grid" id="presStatsGrid"></div>
+
+        <div class="analytics-grid">
+          <div class="analytics-panel">
+            <h3>Pace by minute (words per minute)</h3>
+            <p class="small muted">Target zone: 120–160 WPM. Amber = slow (&lt;110), red = fast (&gt;165).</p>
+            <div id="wpmChart" class="wpm-chart" aria-label="Words per minute by minute chart"></div>
+          </div>
+
+          <div class="analytics-panel">
+            <h3>Exam essentials check</h3>
+            <p class="small muted">The jury expects to hear all five. This check is automatic, so it may miss things you said in other words.</p>
+            <ul id="essentialsList" class="checklist"></ul>
+          </div>
+        </div>
+
+        <div class="analytics-grid">
+          <div class="analytics-panel">
+            <h3>Filler words</h3>
+            <p class="small muted">Speech-to-text hides most 'um' and 'uh', so this count is a minimum.</p>
+            <div id="fillerBreakdown" class="chip-list"></div>
+          </div>
+
+          <div class="analytics-panel">
+            <h3>Overused content words (4+ times)</h3>
+            <p class="small muted">Repeating a key term is fine if intentional, but watch out for crutch words.</p>
+            <div id="overusedList" class="chip-list"></div>
+          </div>
+        </div>
+
+        <div id="supportCheckPanel" class="analytics-panel hidden" style="margin-bottom: 20px;">
+          <h3>Support usage check</h3>
+          <p class="small muted">Distinctive terms extracted from your Support PDF (excluding page numbers and repeated headers).</p>
+          <div style="margin-top: 12px;">
+            <strong class="small">From your Support, you mentioned:</strong>
+            <div id="supportMentionedList" class="chip-list" style="margin-bottom: 14px;"></div>
+            <strong class="small">From your Support, you never mentioned:</strong>
+            <div id="supportMissedList" class="chip-list"></div>
+          </div>
+        </div>
+
+        <h3>Full transcript (filler words highlighted)</h3>
+        <div id="presFinalTranscript" class="transcript-box" style="max-height: 240px; margin-bottom: 10px;"></div>
+        <p class="small muted" style="margin-bottom: 20px;">Speech-to-text adds no punctuation.</p>
+
+        <div class="btn-row">
+          <button type="button" id="goToQuestionsBtn" class="btn-primary btn-lg">Next: get your interview questions</button>
+          <button type="button" id="redoPresBtn">Redo presentation</button>
+        </div>
+        <div id="redoPresConfirm" class="inline-confirm hidden">
+          <span>Clear this presentation transcript and start Part 1 again?</span>
+          <div class="btn-row">
+            <button type="button" id="redoPresYesBtn" class="btn-danger">Yes, redo</button>
+            <button type="button" id="redoPresNoBtn">Cancel</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN 3: GET YOUR QUESTIONS ==================== -->
+    <section id="screen-3" class="screen" aria-labelledby="s3-title">
+      <div class="card">
+        <span class="screen-eyebrow">Step 3 · Jury Questions</span>
+        <h1 id="s3-title">Get your interview questions</h1>
+        <ol class="handoff-steps">
+          <li class="handoff-step">
+            <span class="handoff-num">1</span>
+            <div style="flex: 1;">
+              <p><strong>Press Copy prompt.</strong> This copies your Support and your presentation, with instructions for your LLM.</p>
+              <div class="btn-row" style="margin-top: 10px;">
+                <button type="button" id="copyQPromptBtn" class="btn-primary btn-lg">Copy prompt</button>
+                <span id="copyQConfirm" class="small" style="font-weight: 700; color: var(--ok-text);"></span>
+              </div>
+              <div id="copyQFallback" class="hidden" style="margin-top: 10px;">
+                <p class="small warn">Clipboard access was blocked. Press <strong>Ctrl+C</strong> (Windows/Chromebook) or <strong>Cmd+C</strong> (Mac) to copy the selected text below:</p>
+                <textarea id="copyQFallbackBox" readonly style="min-height: 110px; font-size: 0.85rem;"></textarea>
+              </div>
+            </div>
+          </li>
+          <li class="handoff-step">
+            <span class="handoff-num">2</span>
+            <div>
+              <strong>Open your LLM of choice in a new window and start a NEW chat.</strong>
+              <p id="qAttachReminder" class="notice warn hidden" style="margin-top: 8px; margin-bottom: 0;">
+                <strong>2b. Attach your Support PDF to the chat.</strong> (We couldn't read text from your PDF, so the LLM needs the file attached.)
+              </p>
+            </div>
+          </li>
+          <li class="handoff-step">
+            <span class="handoff-num">3</span>
+            <div><strong>Paste what you've copied into the LLM and send.</strong></div>
+          </li>
+          <li class="handoff-step">
+            <span class="handoff-num">4</span>
+            <div><strong>The LLM will reply with 8 numbered questions in a copyable box.</strong> Don't read them closely: the surprise is part of the practice. Click the Copy button on that box (or copy the whole reply).</div>
+          </li>
+          <li class="handoff-step">
+            <span class="handoff-num">5</span>
+            <div style="flex: 1;">
+              <label for="questionsPasteBox" style="margin-bottom: 8px;">Come back to this tab, paste it in the box below, and press Load questions.</label>
+              <textarea id="questionsPasteBox" placeholder="Paste the AI's 8 questions here..."></textarea>
+              <div class="btn-row" style="margin-top: 12px;">
+                <button type="button" id="loadQuestionsBtn" class="btn-secondary-blue">Load questions</button>
+              </div>
+              <div id="questionsParseError" class="notice danger hidden" style="margin-top: 12px;"></div>
+            </div>
+          </li>
+        </ol>
+
+        <div id="questionsReadyBox" class="notice ok hidden">
+          <div class="btn-row" style="justify-content: space-between;">
+            <strong id="questionsLoadedCount">8 questions loaded</strong>
+            <div class="btn-row">
+              <button type="button" id="toggleCheckQuestionsBtn" class="btn-ghost small">Check questions</button>
+              <button type="button" id="startInterviewScreenBtn" class="btn-primary btn-lg">Start the interview</button>
+            </div>
+          </div>
+          <div id="checkQuestionsEditor" class="hidden" style="margin-top: 14px;">
+            <p class="small muted">Edit or delete any question that didn't parse cleanly:</p>
+            <div id="questionsEditList"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN 4: INTERVIEW ==================== -->
+    <section id="screen-4" class="screen" aria-labelledby="s4-title">
+      <div class="card">
+        <span class="screen-eyebrow">Step 4 · Part 2</span>
+        <h1 id="s4-title">Interview (10:00)</h1>
+
+        <div id="intIntroBox" class="notice welcome">
+          <strong>This works like the real interview with the jury.</strong>
+          <ul style="margin: 10px 0 0 20px; padding: 0;">
+            <li>Each question appears on screen and is read aloud by your examiner.</li>
+            <li>Answer out loud, as if speaking to the jury. Aim for about 1 minute per answer.</li>
+            <li>Refer to your Support (on the right) when it helps your answer: the jury rewards using it well.</li>
+            <li>When you've finished an answer, press Next question. You can't see the next question in advance.</li>
+            <li>The interview ends after the last question or at 10 minutes.</li>
+          </ul>
+
+          <!-- Smart Natural Examiner Voice Panel -->
+          <div class="voice-panel" id="voiceSettingsPanel">
+            <div class="btn-row" style="justify-content: space-between;">
+              <div>
+                <div class="btn-row" style="gap: 10px;">
+                  <strong style="font-size: 0.96rem;">Today's examiner:</strong>
+                  <span id="activeExaminerBadge" class="examiner-pill">Selecting natural voice...</span>
+                </div>
+                <p class="small muted" style="margin: 4px 0 0;">Each mock exam randomly assigns a natural male or female examiner voice.</p>
+              </div>
+              <div class="btn-row">
+                <button type="button" id="previewVoiceBtn">Preview voice</button>
+                <button type="button" id="switchExaminerBtn">Switch examiner</button>
+                <button type="button" id="toggleVoiceCustomizeBtn" class="btn-ghost small">Customize</button>
+              </div>
+            </div>
+
+            <div id="voiceCustomizeDrawer" class="hidden">
+              <div class="voice-controls-grid">
+                <div>
+                  <label for="voiceSelect" class="small" style="margin-bottom: 6px;">Choose voice (or Random natural examiner)</label>
+                  <select id="voiceSelect" aria-label="Select interviewer voice"></select>
+                </div>
+                <div>
+                  <div class="slider-label-row">
+                    <label for="voiceRateSlider" style="margin: 0;">Speed</label>
+                    <span id="voiceRateVal" class="muted">1.00×</span>
+                  </div>
+                  <input type="range" id="voiceRateSlider" min="0.80" max="1.30" step="0.05" value="1.0" />
+                </div>
+                <div>
+                  <div class="slider-label-row">
+                    <label for="voicePitchSlider" style="margin: 0;">Pitch</label>
+                    <span id="voicePitchVal" class="muted">1.00</span>
+                  </div>
+                  <input type="range" id="voicePitchSlider" min="0.85" max="1.15" step="0.05" value="1.0" />
+                </div>
+              </div>
+              <p class="small muted" style="margin-top: 10px;">
+                Tip: Chrome's built-in Google voices sound natural automatically. On Mac, you can also download Enhanced voices (like Thomas or Daniel) in <em>System Settings → Accessibility → Read &amp; Speak → Manage Voices</em>.
+              </p>
+            </div>
+          </div>
+
+          <div class="btn-row" style="margin-top: 18px;">
+            <button type="button" id="intBeginBtn" class="btn-primary btn-lg">Begin interview</button>
+          </div>
+        </div>
+
+        <div id="intError" class="notice warn hidden" role="alert"></div>
+
+        <div id="intActiveArea" class="hidden">
+          <div class="question-stage">
+            <div class="question-meta">
+              <span id="intQCounter">Question 1 of 8</span>
+              <span id="intAnswerTimer" class="answer-timer">Answer: 00:00</span>
+            </div>
+            <p id="intQuestionText" class="question-text"></p>
+            <div class="btn-row" style="margin-top: 16px;">
+              <button type="button" id="startAnsweringNowBtn" class="btn-primary hidden">Start answering now</button>
+              <button type="button" id="repeatQBtn">Repeat question</button>
+              <button type="button" id="muteVoiceBtn">Mute voice</button>
+            </div>
+          </div>
+
+          <div class="studio-grid">
+            <div>
+              <div class="mirror-wrap">
+                <span class="mirror-pill">Mirror only, not recording</span>
+                <video id="intVideo" autoplay playsinline muted></video>
+                <div id="intCamOff" class="cam-off-msg hidden">Camera is off. Transcription still works without video.</div>
+              </div>
+
+              <div class="clock-panel">
+                <div>
+                  <span id="intSessionClock" class="clock-main">00:00</span>
+                  <span class="clock-target">/ 10:00</span>
+                </div>
+                <span id="intCue" class="clock-cue hidden"></span>
+              </div>
+              <div class="progress-track" aria-hidden="true">
+                <div id="intProgress" class="progress-fill"></div>
+              </div>
+
+              <div class="btn-row" style="margin-bottom: 16px;">
+                <button type="button" id="intNextQBtn" class="btn-primary btn-lg">Next question</button>
+                <button type="button" id="intSkipQBtn">Skip</button>
+                <button type="button" id="intEndBtn">End interview</button>
+                <button type="button" id="intCamToggleBtn">Turn camera off</button>
+                <button type="button" id="intTranscriptToggleBtn">Hide live transcript</button>
+              </div>
+
+              <div id="intEndConfirm" class="inline-confirm hidden">
+                <span>End the interview now and save the answers you've given so far?</span>
+                <div class="btn-row">
+                  <button type="button" id="intEndYesBtn" class="btn-danger">Yes, end interview</button>
+                  <button type="button" id="intEndNoBtn">Continue</button>
+                </div>
+              </div>
+
+              <div class="mobile-panel-toggle" style="margin-top: 12px;">
+                <button type="button" id="intShowTranscriptBtn" class="btn-primary">Transcript</button>
+                <button type="button" id="intShowSupportBtn">Support PDF</button>
+              </div>
+
+              <div id="intTranscriptWrap">
+                <h3 style="margin-bottom: 8px;">Current answer transcript</h3>
+                <div id="intTranscriptBox" class="transcript-box" aria-live="polite"></div>
+                <div id="intTranscriptHiddenNote" class="transcript-hidden-note hidden">
+                  Live transcript is hidden to help you stay focused. Chrome is still transcribing your answer in the background.
+                </div>
+              </div>
+            </div>
+
+            <div id="intSupportWrap">
+              <h3 style="margin-bottom: 10px;">Your Support</h3>
+              <div class="support-viewer">
+                <div class="support-canvas-wrap">
+                  <canvas id="intSupportCanvas"></canvas>
+                </div>
+                <div class="support-nav">
+                  <button type="button" id="intPrevPageBtn">Previous</button>
+                  <span id="intPageLabel" class="small muted">Page 1 of 1</span>
+                  <button type="button" id="intNextPageBtn">Next</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Post-Interview Review -->
+      <div id="intReviewCard" class="card hidden">
+        <h2>Interview log</h2>
+        <p class="small muted" style="margin-bottom: 14px;">Filler words are highlighted. Answers under 20 seconds or over 2 minutes are flagged for pacing.</p>
+        <div id="intReviewList"></div>
+        <div class="btn-row" style="margin-top: 18px;">
+          <button type="button" id="goToFeedbackBtn" class="btn-primary btn-lg">Next: get your feedback</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN 5: GET YOUR FEEDBACK ==================== -->
+    <section id="screen-5" class="screen" aria-labelledby="s5-title">
+      <div class="card">
+        <span class="screen-eyebrow">Step 5 · Rubric Feedback</span>
+        <h1 id="s5-title">Get your feedback</h1>
+        <ol class="handoff-steps">
+          <li class="handoff-step">
+            <span class="handoff-num">1</span>
+            <div style="flex: 1;">
+              <p><strong>Press Copy prompt.</strong> This copies your Support, both transcripts, your numbers and the official rubric.</p>
+              <div class="btn-row" style="margin-top: 10px;">
+                <button type="button" id="copyFPromptBtn" class="btn-primary btn-lg">Copy prompt</button>
+                <span id="copyFConfirm" class="small" style="font-weight: 700; color: var(--ok-text);"></span>
+              </div>
+              <div id="copyFFallback" class="hidden" style="margin-top: 10px;">
+                <p class="small warn">Clipboard access was blocked. Press <strong>Ctrl+C</strong> (Windows/Chromebook) or <strong>Cmd+C</strong> (Mac) to copy the selected text below:</p>
+                <textarea id="copyFFallbackBox" readonly style="min-height: 110px; font-size: 0.85rem;"></textarea>
+              </div>
+            </div>
+          </li>
+          <li class="handoff-step">
+            <span class="handoff-num">2</span>
+            <div>
+              <strong>Open your LLM of choice in a new window and start a NEW chat.</strong>
+              <p id="fAttachReminder" class="notice warn hidden" style="margin-top: 8px; margin-bottom: 0;">
+                <strong>2b. Attach your Support PDF.</strong> (We couldn't read text from your PDF, so the LLM needs the file attached.)
+              </p>
+            </div>
+          </li>
+          <li class="handoff-step">
+            <span class="handoff-num">3</span>
+            <div><strong>Paste what you've copied into the LLM and send.</strong></div>
+          </li>
+          <li class="handoff-step">
+            <span class="handoff-num">4</span>
+            <div><strong>The LLM will reply inside a copyable box.</strong> Click the Copy button on that box (or copy the whole reply).</div>
+          </li>
+          <li class="handoff-step">
+            <span class="handoff-num">5</span>
+            <div style="flex: 1;">
+              <label for="feedbackPasteBox" style="margin-bottom: 8px;">Come back here, paste it below, and press Create my report.</label>
+              <textarea id="feedbackPasteBox" placeholder="Paste the AI's full feedback reply here..."></textarea>
+              <div class="btn-row" style="margin-top: 12px;">
+                <button type="button" id="createReportBtn" class="btn-primary btn-lg">Create my report</button>
+              </div>
+              <div id="feedbackParseError" class="notice danger hidden" style="margin-top: 12px;"></div>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN 6: REPORT ==================== -->
+    <section id="screen-6" class="screen" aria-labelledby="s6-title">
+      <div class="card">
+        <div class="btn-row" style="justify-content: space-between; margin-bottom: 18px;">
+          <div>
+            <span class="screen-eyebrow">Step 6 · Summary</span>
+            <h1 id="s6-title">Rehearsal feedback report</h1>
+            <p class="muted small" id="reportHeaderMeta"></p>
+          </div>
+          <div class="btn-row">
+            <button type="button" id="downloadPdfBtn" class="btn-primary btn-lg">Download PDF report</button>
+            <button type="button" id="downloadTxtBtn">Download transcripts (.txt)</button>
+          </div>
+        </div>
+
+        <div id="reportScoreWrap" class="hidden" style="margin-bottom: 24px;">
+          <h2>Provisional rubric scores</h2>
+          <table class="score-table" id="reportScoreTable"></table>
+        </div>
+
+        <h2>At a glance</h2>
+        <div class="stat-grid" id="reportGlanceGrid"></div>
+
+        <h2>AI Jury Feedback</h2>
+        <div id="reportFeedbackPreview"></div>
+
+        <div id="reportSupportWrap" class="hidden" style="margin-top: 24px;">
+          <h2>Support terms mentioned / never mentioned</h2>
+          <div class="analytics-panel">
+            <strong class="small">Mentioned from your Support:</strong>
+            <div id="reportSupportMentioned" class="chip-list" style="margin-bottom: 14px;"></div>
+            <strong class="small">Never mentioned from your Support:</strong>
+            <div id="reportSupportMissed" class="chip-list"></div>
+          </div>
+        </div>
+
+        <h2 style="margin-top: 24px;">Interview log</h2>
+        <div id="reportInterviewLog"></div>
+
+        <h2 style="margin-top: 24px;">Appendix: Full presentation transcript</h2>
+        <p class="small muted" style="margin-bottom: 8px;">Filler words are highlighted below and bolded in the PDF. Speech-to-text adds no punctuation.</p>
+        <div id="reportPresAppendix" class="transcript-box" style="max-height: 260px;"></div>
+
+        <hr class="section-divider" />
+
+        <div>
+          <button type="button" id="newExamBtn">Start a new mock exam</button>
+          <div id="newExamConfirm" class="inline-confirm hidden">
+            <span>Clear your Support, transcripts, questions, and feedback to start fresh? (Teacher rubric and voice settings are kept.)</span>
+            <div class="btn-row">
+              <button type="button" id="newExamYesBtn" class="btn-danger">Yes, start fresh</button>
+              <button type="button" id="newExamNoBtn">Cancel</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    /* ============================================================
+       CDM MOCK ORAL EXAM — v6 (Permission-First Timers + Clean Examiner Handoff)
+       Single-file, zero-backend, privacy-first rehearsal studio.
+       ============================================================ */
+
+    if (window.pdfjsLib) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc =
+        "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+    }
+
+    const DEFAULT_RUBRIC = `CDM ORAL EXAM RUBRIC: final grade out of 20 points. One whole number per column.
+
+1. PROJECT PRESENTATION (Rendre compte de son projet), /6
+- 6 points: Project report is well-organized with strong links to one or more of the subject themes. The research topic is well-defined. Very good knowledge demonstrated with no prompting; strong analysis and cross-cultural references.
+- 4–5 points: Project report is organized and connects to at least one of the subject themes. The research topic is clearly defined. Good knowledge, requiring little prompting; good analysis and cross-cultural references.
+- 3 points: Project report contains some attempt at organization. The research topic is defined, and partially links to at least one of the subject themes. Satisfactory knowledge but the candidate needs prompting. Satisfactory analysis with some cross-cultural references.
+- 2 points: Project report lacks organization; the research topic is not clearly defined or linked to subject themes. Limited knowledge; the candidate is unable to respond to prompts or questions. Simple analysis with minimal cross-cultural references.
+
+2. PERSONAL INVESTMENT (Rendre compte de son engagement), /6
+- 6 points: The candidate explains with clarity and justifies their choices, demonstrating deep understanding of their research topic. The candidate clearly analyzes the value of the project, the approach, and the partnership, and the impact it has had on their learning, and on their personal intellectual curiosity.
+- 4–5 points: The candidate explains clearly the choices made during the project, demonstrating critical thinking. The candidate is able to identify what they gained or would have gained from the partnership in terms of their learning and the development of their personal intellectual curiosity. Some prompting may be necessary.
+- 3 points: The candidate gives a simple presentation of the choices made during the project with limited analysis or explanation, thus demonstrating little critical thinking. The candidate is able to identify the benefits of a partnership or potential partner but needs prompting. The candidate attempts to show the link between the project and the development of their personal intellectual curiosity.
+- 2 points: The candidate offers limited explanation of choices made, with little justification. The candidate has difficulty identifying the value of a partnership and what it has added to the development of their critical thinking and intellectual curiosity, despite prompting.
+
+3. ORAL COMMUNICATION (Communiquer à l'oral), /8
+- 8 points: The candidate expresses themselves with ease, fluency, and sophisticated vocabulary and syntax. The candidate responds to questions with clear pronunciation and confident interaction and uses any supporting document or visual aid effectively.
+- 5–7 points: The candidate demonstrates fluent and correct expression, with precise vocabulary and clear pronunciation. The candidate interacts with ease and is able to respond to most questions, using any supporting document or visual aid in an interesting way.
+- 3–4 points: The candidate expresses themselves clearly, although the language may be simple. Vocabulary is accurate and pronunciation is generally correct, despite some errors and hesitation. The candidate is able to respond to some questions. The use of any supporting document or visual aid adds little to the presentation.
+- 2 points: The candidate can be understood despite pauses. Vocabulary is limited and pronunciation is often incorrect. Interaction is limited and responses are short. The candidate is entirely reliant on their supporting document or visual aid, which hinders their presentation and ability to communicate.
+
+NOTE: If a candidate is unable to secure a partner, they should still be able to achieve a high grade provided that they demonstrate the following: evidence of attempts made, explanation of the choice of partner(s), and a detailed plan of how they would have used a partner.`;
+
+    const RUBRIC_STORAGE_KEY = "cdm_mock_oral_rubric_v1";
+    const VOICE_STORAGE_KEY = "cdm_mock_oral_voice_v2";
+
+    const FILLER_PHRASES = [
+      "you know", "kind of", "sort of", "i mean", "so yeah",
+      "basically", "actually", "literally", "like", "right", "um", "uh"
+    ];
+    const FILLER_REGEX = new RegExp(
+      "\\b(" + FILLER_PHRASES.map((p) => p.replace(/\s+/g, "\\s+")).join("|") + ")\\b",
+      "gi"
+    );
+
+    const STOP_WORDS = new Set([
+      "the","be","to","of","and","a","in","that","have","i","it","for","not","on","with","he","as","you","do","at",
+      "this","but","his","by","from","they","we","say","her","she","or","an","will","my","one","all","would","there",
+      "their","what","so","up","out","if","about","who","get","which","go","me","when","make","can","like","time","no",
+      "just","him","know","take","into","year","your","good","some","could","them","see","other","than","then","now",
+      "look","only","come","its","over","think","also","back","after","use","two","how","our","work","first","well",
+      "way","even","new","want","because","any","these","give","day","most","us","is","are","was","were","been","being",
+      "has","had","did","does","very","really","much","many","more","moreover","however","through","between","where",
+      "why","while","during","before","under","around","going","thing","things","something","actually","basically",
+      "literally","right","mean","kind","sort","yeah","um","uh","dont","don't","didn't","doesn't","isn't","aren't",
+      "wasn't","weren't","won't","can't","couldn't","wouldn't","shouldn't","i'm","i've","i'll","i'd","it's","that's",
+      "there's","they're","we're","you're","he's","she's","let's","lot","lots","got","get","getting","went","done"
+    ]);
+
+    const COUNTRY_LIST = [
+      "france","united states","america","usa","uk","united kingdom","britain","england","germany","spain","italy",
+      "portugal","belgium","switzerland","netherlands","sweden","norway","denmark","finland","ireland","poland",
+      "greece","austria","canada","mexico","brazil","argentina","colombia","chile","peru","cuba","haiti","japan",
+      "china","india","south korea","korea","vietnam","thailand","indonesia","philippines","australia","new zealand",
+      "morocco","algeria","tunisia","senegal","egypt","nigeria","kenya","south africa","ethiopia","ghana","rwanda",
+      "israel","palestine","lebanon","jordan","turkey","iran","saudi arabia","ukraine","russia","singapore","taiwan",
+      "hong kong","quebec","europe","africa","asia","latin america","middle east","hungary"
+    ];
+
+    // Novelty/robotic voices to never auto-select
+    const ROBOTIC_VOICE_REGEX = /(fred|albert|bad news|bahh|bells|boing|bubbles|cellos|deranged|good news|hysterical|jester|junior|kathy|organ|princess|ralph|superstar|trinoids|whisper|wobble|zarvox|eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley|espeak|festival|eloquence)/i;
+
+    const state = {
+      currentStep: 1,
+      maxUnlockedStep: 1,
+      researchQuestion: "",
+      initials: "",
+      pdfDoc: null,
+      pdfFileName: "",
+      pdfNumPages: 0,
+      pdfPagesText: [],
+      pdfFullText: "",
+      pdfUnreadable: false,
+      currentSupportPage: 1,
+
+      presRunning: false,
+      presStartMs: 0,
+      presElapsedSec: 0,
+      presTimerId: null,
+      presLastActivityMs: 0,
+      presPauses: [],
+      presSegments: [],
+      presInterim: "",
+      presTranscript: "",
+      presDone: false,
+      presAnalysis: null,
+      presHideTranscript: false,
+
+      questions: [],
+      intRunning: false,
+      intDone: false,
+      intStartMs: 0,
+      intElapsedSec: 0,
+      intTimerId: null,
+      intQIndex: 0,
+      intQStartMs: 0,
+      intCurrentSegments: [],
+      intCurrentInterim: "",
+      intAnswers: [],
+      intFinishAfterCurrent: false,
+      intHideTranscript: false,
+      intSpeaking: false,
+      intAnswering: false,
+      intSessionStarted: false,
+      ttsMuted: false,
+
+      // Voice settings: "random" picks between best natural Male & Female voices
+      availableVoices: [],
+      bestFemaleVoice: null,
+      bestMaleVoice: null,
+      sessionRandomGender: Math.random() < 0.5 ? "female" : "male",
+      voicePrefs: { voiceURI: "random", rate: 1.0, pitch: 1.0 },
+
+      feedbackRaw: "",
+      feedbackSections: [],
+      scores: null,
+
+      cameraStream: null,
+      cameraEnabled: true,
+      recognition: null,
+      recognitionMode: null,
+      testTranscriptText: ""
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    /* ---------- Utilities ---------- */
+    function formatMMSS(totalSec) {
+      const s = Math.max(0, Math.floor(totalSec));
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return String(m).padStart(2, "0") + ":" + String(r).padStart(2, "0");
+    }
+
+    function countWords(text) {
+      const cleaned = (text || "").trim();
+      if (!cleaned) return 0;
+      return cleaned.split(/\s+/).length;
+    }
+
+    function getRubric() {
+      try {
+        return localStorage.getItem(RUBRIC_STORAGE_KEY) || DEFAULT_RUBRIC;
+      } catch {
+        return DEFAULT_RUBRIC;
+      }
+    }
+
+    function loadVoicePrefs() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(VOICE_STORAGE_KEY) || "null");
+        if (saved && typeof saved === "object") {
+          state.voicePrefs = {
+            voiceURI: typeof saved.voiceURI === "string" && saved.voiceURI ? saved.voiceURI : "random",
+            rate: Number(saved.rate) >= 0.8 && Number(saved.rate) <= 1.3 ? Number(saved.rate) : 1.0,
+            pitch: Number(saved.pitch) >= 0.85 && Number(saved.pitch) <= 1.15 ? Number(saved.pitch) : 1.0
+          };
+        }
+      } catch {}
+    }
+
+    function saveVoicePrefs() {
+      try {
+        localStorage.setItem(VOICE_STORAGE_KEY, JSON.stringify(state.voicePrefs));
+      } catch {}
+    }
+
+    function todayISO() {
+      return new Date().toISOString().slice(0, 10);
+    }
+
+    function escapeHtml(str) {
+      return (str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function highlightFillersHtml(text) {
+      if (!text) return "";
+      const escaped = escapeHtml(text);
+      return escaped.replace(FILLER_REGEX, '<mark class="filler-mark">$1</mark>');
+    }
+
+    function stripOuterCodeFences(raw) {
+      let s = (raw || "").trim();
+      const fenceMatch = s.match(/^```[a-zA-Z0-9_-]*\s*\n([\s\S]*?)\n```$/);
+      if (fenceMatch) return fenceMatch[1].trim();
+      const innerBlock = s.match(/```[a-zA-Z0-9_-]*\s*\n([\s\S]*?)\n```/);
+      if (innerBlock && innerBlock[1].trim().length > 40) return innerBlock[1].trim();
+      return s;
+    }
+
+    function stripInlineMarkdown(str) {
+      return (str || "")
+        .replace(/\*\*(.*?)\*\*/g, "$1")
+        .replace(/__(.*?)__/g, "$1")
+        .replace(/\*(.*?)\*/g, "$1")
+        .replace(/_(.*?)_/g, "$1")
+        .replace(/`([^`]+)`/g, "$1")
+        .replace(/^\s*[-*]\s+/gm, "• ");
+    }
+
+    function examInProgress() {
+      return Boolean(state.pdfDoc || state.presTranscript || state.questions.length || state.intAnswers.length);
+    }
+
+    window.addEventListener("beforeunload", (e) => {
+      if (examInProgress()) {
+        e.preventDefault();
+        e.returnValue = "";
+      }
+    });
+
+    /* ---------- Theme Toggle ---------- */
+    $("themeToggleBtn").addEventListener("click", () => {
+      const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+      document.documentElement.setAttribute("data-theme", isDark ? "light" : "dark");
+      $("themeToggleBtn").textContent = isDark ? "Dark mode" : "Light mode";
+    });
+
+    /* ---------- Browser Capability Check ---------- */
+    const SpeechRecognitionAPI = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRecognitionAPI) {
+      const bw = $("browserWarning");
+      bw.textContent = "Speech-to-text is not supported in this browser. Use Google Chrome on a laptop for automatic transcription.";
+      bw.classList.remove("hidden");
+    }
+
+    /* ---------- Curated Natural Male & Female Examiner Voices ---------- */
+    loadVoicePrefs();
+    $("voiceRateSlider").value = state.voicePrefs.rate;
+    $("voiceRateVal").textContent = state.voicePrefs.rate.toFixed(2) + "×";
+    $("voicePitchSlider").value = state.voicePrefs.pitch;
+    $("voicePitchVal").textContent = state.voicePrefs.pitch.toFixed(2);
+
+    function scoreFemaleVoice(v) {
+      const name = v.name || "";
+      const lang = (v.lang || "").toLowerCase();
+      if (ROBOTIC_VOICE_REGEX.test(name)) return -100;
+      if (!lang.startsWith("en")) return -50;
+      let score = 0;
+      // Chrome Desktop built-in neural/cloud Google voices sound dramatically more natural than compact OS fallbacks
+      if (/^google uk english female$/i.test(name)) score += 120;
+      else if (/^google us english$/i.test(name)) score += 110;
+      else if (/microsoft (ava|aria|jenny|emma|sonia).*natural/i.test(name)) score += 115;
+      else if (/(enhanced|premium)/i.test(name) && /(samantha|serena|karen|moira|tessa|kate|ava|allison|zoe|victoria)/i.test(name)) score += 115;
+      else if (/(samantha|serena|karen|moira|tessa|ava|allison|zoe|zira|hazel|susan|aria|jenny|emma)/i.test(name)) score += 65;
+      else if (/female/i.test(name)) score += 50;
+      else return -10;
+      if (/(enhanced|premium|natural)/i.test(name)) score += 20;
+      return score;
+    }
+
+    function scoreMaleVoice(v) {
+      const name = v.name || "";
+      const lang = (v.lang || "").toLowerCase();
+      if (ROBOTIC_VOICE_REGEX.test(name)) return -100;
+      if (!lang.startsWith("en")) return -50;
+      let score = 0;
+      if (/^google uk english male$/i.test(name)) score += 120;
+      else if (/microsoft (andrew|brian|guy|ryan|christopher).*natural/i.test(name)) score += 115;
+      else if (/(enhanced|premium)/i.test(name) && /(daniel|arthur|oliver|alex|nathan|tom|lee|rishi|aaron)/i.test(name)) score += 115;
+      else if (/(daniel|arthur|oliver|alex|nathan|tom|lee|rishi|david|george|mark|guy|andrew|brian)/i.test(name)) score += 65;
+      else if (/male/i.test(name) && !/female/i.test(name)) score += 50;
+      else return -10;
+      if (/(enhanced|premium|natural)/i.test(name)) score += 20;
+      return score;
+    }
+
+    function scoreGeneralNatural(v) {
+      const name = v.name || "";
+      const lang = (v.lang || "").toLowerCase();
+      if (ROBOTIC_VOICE_REGEX.test(name)) return -100;
+      let s = Math.max(scoreFemaleVoice(v), scoreMaleVoice(v));
+      if (s > 0) return s;
+      if (lang.startsWith("fr") && /(thomas|audrey|amelie|amélie|henri|denise|julie|paul|google français)/i.test(name)) {
+        return 55 + (/(enhanced|premium|natural)/i.test(name) ? 30 : 0);
+      }
+      if (lang.startsWith("en")) return 25;
+      if (lang.startsWith("fr")) return 15;
+      return 0;
+    }
+
+    function getActiveVoiceObj() {
+      const voices = state.availableVoices.length
+        ? state.availableVoices
+        : (window.speechSynthesis ? window.speechSynthesis.getVoices() : []);
+      if (!voices.length) return null;
+
+      if (state.voicePrefs.voiceURI && state.voicePrefs.voiceURI !== "random") {
+        const manual = voices.find((v) => v.voiceURI === state.voicePrefs.voiceURI);
+        if (manual) return manual;
+      }
+
+      if (state.sessionRandomGender === "male" && state.bestMaleVoice) return state.bestMaleVoice;
+      if (state.sessionRandomGender === "female" && state.bestFemaleVoice) return state.bestFemaleVoice;
+      return state.bestFemaleVoice || state.bestMaleVoice || voices.find((v) => !ROBOTIC_VOICE_REGEX.test(v.name) && (v.lang || "").toLowerCase().startsWith("en")) || voices[0];
+    }
+
+    function updateExaminerBadge() {
+      const v = getActiveVoiceObj();
+      const badge = $("activeExaminerBadge");
+      if (!v) {
+        badge.textContent = "Default browser voice";
+        return;
+      }
+      if (state.voicePrefs.voiceURI === "random") {
+        const genderLabel = state.sessionRandomGender === "male" ? "Male examiner" : "Female examiner";
+        badge.textContent = `${genderLabel} · ${v.name}`;
+      } else {
+        badge.textContent = v.name;
+      }
+    }
+
+    function populateVoices() {
+      if (!window.speechSynthesis) return;
+      const voices = window.speechSynthesis.getVoices() || [];
+      if (!voices.length) return;
+      state.availableVoices = voices;
+
+      // Pick the single best natural Female and best natural Male voice available
+      const femaleCandidates = voices.filter((v) => scoreFemaleVoice(v) > 0).sort((a, b) => scoreFemaleVoice(b) - scoreFemaleVoice(a));
+      const maleCandidates = voices.filter((v) => scoreMaleVoice(v) > 0).sort((a, b) => scoreMaleVoice(b) - scoreMaleVoice(a));
+      state.bestFemaleVoice = femaleCandidates[0] || null;
+      state.bestMaleVoice = maleCandidates[0] || null;
+
+      const select = $("voiceSelect");
+      select.innerHTML = "";
+
+      // Top option: Random natural examiner (default)
+      const randOpt = document.createElement("option");
+      randOpt.value = "random";
+      randOpt.textContent = "Random natural examiner (Male or Female)";
+      select.appendChild(randOpt);
+
+      const recommended = voices
+        .filter((v) => !ROBOTIC_VOICE_REGEX.test(v.name) && ((v.lang || "").toLowerCase().startsWith("en") || (v.lang || "").toLowerCase().startsWith("fr")))
+        .sort((a, b) => scoreGeneralNatural(b) - scoreGeneralNatural(a) || a.name.localeCompare(b.name));
+
+      const others = voices
+        .filter((v) => !recommended.includes(v) && !ROBOTIC_VOICE_REGEX.test(v.name))
+        .sort((a, b) => a.name.localeCompare(b.name));
+
+      const makeOption = (v) => {
+        const opt = document.createElement("option");
+        opt.value = v.voiceURI;
+        opt.textContent = `${v.name} (${v.lang})`;
+        return opt;
+      };
+
+      if (recommended.length) {
+        const grp = document.createElement("optgroup");
+        grp.label = "Natural English & French voices";
+        recommended.forEach((v) => grp.appendChild(makeOption(v)));
+        select.appendChild(grp);
+      }
+      if (others.length) {
+        const grp = document.createElement("optgroup");
+        grp.label = "Other installed voices";
+        others.forEach((v) => grp.appendChild(makeOption(v)));
+        select.appendChild(grp);
+      }
+
+      const savedExists =
+        state.voicePrefs.voiceURI === "random" ||
+        voices.some((v) => v.voiceURI === state.voicePrefs.voiceURI);
+      select.value = savedExists ? state.voicePrefs.voiceURI : "random";
+      if (!savedExists) state.voicePrefs.voiceURI = "random";
+
+      updateExaminerBadge();
+    }
+
+    if (window.speechSynthesis) {
+      populateVoices();
+      window.speechSynthesis.onvoiceschanged = populateVoices;
+      setTimeout(populateVoices, 400);
+    }
+
+    $("voiceSelect").addEventListener("change", () => {
+      state.voicePrefs.voiceURI = $("voiceSelect").value;
+      saveVoicePrefs();
+      updateExaminerBadge();
+    });
+
+    $("switchExaminerBtn").addEventListener("click", () => {
+      state.voicePrefs.voiceURI = "random";
+      $("voiceSelect").value = "random";
+      state.sessionRandomGender = state.sessionRandomGender === "female" ? "male" : "female";
+      saveVoicePrefs();
+      updateExaminerBadge();
+      speakText("Hello, I'll be your examiner for today's interview.", true);
+    });
+
+    $("toggleVoiceCustomizeBtn").addEventListener("click", () => {
+      $("voiceCustomizeDrawer").classList.toggle("hidden");
+    });
+
+    $("voiceRateSlider").addEventListener("input", () => {
+      state.voicePrefs.rate = parseFloat($("voiceRateSlider").value);
+      $("voiceRateVal").textContent = state.voicePrefs.rate.toFixed(2) + "×";
+      saveVoicePrefs();
+    });
+
+    $("voicePitchSlider").addEventListener("input", () => {
+      state.voicePrefs.pitch = parseFloat($("voicePitchSlider").value);
+      $("voicePitchVal").textContent = state.voicePrefs.pitch.toFixed(2);
+      saveVoicePrefs();
+    });
+
+    function speakText(text, ignoreMute = false, onEndCallback = null) {
+      if (!window.speechSynthesis || (state.ttsMuted && !ignoreMute)) {
+        if (typeof onEndCallback === "function") onEndCallback();
+        return;
+      }
+      window.speechSynthesis.cancel();
+
+      const utter = new SpeechSynthesisUtterance(text);
+      const chosen = getActiveVoiceObj();
+
+      if (chosen) {
+        utter.voice = chosen;
+        utter.lang = chosen.lang;
+      } else {
+        utter.lang = "en-US";
+      }
+
+      utter.rate = state.voicePrefs.rate || 1.0;
+      utter.pitch = state.voicePrefs.pitch || 1.0;
+
+      let finished = false;
+      const done = () => {
+        if (finished) return;
+        finished = true;
+        if (typeof onEndCallback === "function") onEndCallback();
+      };
+      utter.onend = done;
+      utter.onerror = done;
+
+      window.speechSynthesis.speak(utter);
+    }
+
+    $("previewVoiceBtn").addEventListener("click", () => {
+      speakText("Could you explain how your international partner shaped the direction of your project?", true);
+    });
+
+    /* ---------- Stepper & Screen Navigation ---------- */
+    function goToStep(stepNum) {
+      if (stepNum > state.maxUnlockedStep) return;
+
+      if (state.currentStep === 1 && stepNum !== 1) stopMediaTest();
+      if (window.speechSynthesis) window.speechSynthesis.cancel();
+
+      state.currentStep = stepNum;
+      document.querySelectorAll(".screen").forEach((el) => el.classList.remove("active"));
+      $("screen-" + stepNum).classList.add("active");
+
+      document.querySelectorAll(".step-btn").forEach((btn) => {
+        const s = Number(btn.dataset.step);
+        btn.classList.toggle("active", s === stepNum);
+        btn.classList.toggle("completed", s < stepNum && s <= state.maxUnlockedStep);
+        btn.disabled = s > state.maxUnlockedStep;
+      });
+
+      if (stepNum === 2) {
+        attachCameraTo($("presVideo"), $("presCamOff"), $("presCamToggleBtn"));
+        renderSupportPage($("presSupportCanvas"), $("presPageLabel"), $("presPrevPageBtn"), $("presNextPageBtn"));
+      } else if (stepNum === 4) {
+        populateVoices();
+        attachCameraTo($("intVideo"), $("intCamOff"), $("intCamToggleBtn"));
+        renderSupportPage($("intSupportCanvas"), $("intPageLabel"), $("intPrevPageBtn"), $("intNextPageBtn"));
+      } else {
+        stopCameraStream();
+      }
+
+      $("qAttachReminder").classList.toggle("hidden", !state.pdfUnreadable);
+      $("fAttachReminder").classList.toggle("hidden", !state.pdfUnreadable);
+
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function unlockStep(stepNum) {
+      if (stepNum > state.maxUnlockedStep) state.maxUnlockedStep = stepNum;
+      document.querySelectorAll(".step-btn").forEach((btn) => {
+        btn.disabled = Number(btn.dataset.step) > state.maxUnlockedStep;
+      });
+    }
+
+    document.querySelectorAll(".step-btn").forEach((btn) => {
+      btn.addEventListener("click", () => goToStep(Number(btn.dataset.step)));
+    });
+
+    /* ---------- Camera Management (Mirror Only, Audio Always False) ---------- */
+    async function ensureCameraStream() {
+      if (!state.cameraEnabled) return null;
+      if (state.cameraStream && state.cameraStream.active) return state.cameraStream;
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return null;
+      try {
+        state.cameraStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+        return state.cameraStream;
+      } catch {
+        return null;
+      }
+    }
+
+    async function attachCameraTo(videoEl, offMsgEl, toggleBtn) {
+      if (!state.cameraEnabled) {
+        videoEl.srcObject = null;
+        videoEl.classList.add("hidden");
+        offMsgEl.classList.remove("hidden");
+        if (toggleBtn) toggleBtn.textContent = "Turn camera on";
+        return;
+      }
+      const stream = await ensureCameraStream();
+      if (stream) {
+        videoEl.srcObject = stream;
+        videoEl.classList.remove("hidden");
+        offMsgEl.classList.add("hidden");
+        if (toggleBtn) toggleBtn.textContent = "Turn camera off";
+      } else {
+        videoEl.srcObject = null;
+        videoEl.classList.add("hidden");
+        offMsgEl.classList.remove("hidden");
+        if (toggleBtn) toggleBtn.textContent = "Retry camera";
+      }
+    }
+
+    function stopCameraStream() {
+      if (state.cameraStream) {
+        state.cameraStream.getTracks().forEach((t) => t.stop());
+        state.cameraStream = null;
+      }
+      [$("testVideo"), $("presVideo"), $("intVideo")].forEach((v) => {
+        if (v) v.srcObject = null;
+      });
+    }
+
+    function toggleCamera(videoEl, offMsgEl, toggleBtn) {
+      if (state.cameraEnabled && state.cameraStream) {
+        state.cameraEnabled = false;
+        stopCameraStream();
+        attachCameraTo(videoEl, offMsgEl, toggleBtn);
+      } else {
+        state.cameraEnabled = true;
+        attachCameraTo(videoEl, offMsgEl, toggleBtn);
+      }
+    }
+
+    $("presCamToggleBtn").addEventListener("click", () =>
+      toggleCamera($("presVideo"), $("presCamOff"), $("presCamToggleBtn"))
+    );
+    $("intCamToggleBtn").addEventListener("click", () =>
+      toggleCamera($("intVideo"), $("intCamOff"), $("intCamToggleBtn"))
+    );
+
+    /* ---------- Live Transcript Visibility Toggles ---------- */
+    function updatePresTranscriptVisibility() {
+      $("presTranscriptBox").classList.toggle("hidden", state.presHideTranscript);
+      $("presTranscriptHiddenNote").classList.toggle("hidden", !state.presHideTranscript);
+      $("presTranscriptToggleBtn").textContent = state.presHideTranscript ? "Show live transcript" : "Hide live transcript";
+    }
+
+    function updateIntTranscriptVisibility() {
+      $("intTranscriptBox").classList.toggle("hidden", state.intHideTranscript);
+      $("intTranscriptHiddenNote").classList.toggle("hidden", !state.intHideTranscript);
+      $("intTranscriptToggleBtn").textContent = state.intHideTranscript ? "Show live transcript" : "Hide live transcript";
+    }
+
+    $("presTranscriptToggleBtn").addEventListener("click", () => {
+      state.presHideTranscript = !state.presHideTranscript;
+      updatePresTranscriptVisibility();
+    });
+
+    $("intTranscriptToggleBtn").addEventListener("click", () => {
+      state.intHideTranscript = !state.intHideTranscript;
+      updateIntTranscriptVisibility();
+    });
+
+    /* ---------- Speech Recognition (Auto-Restarting) ---------- */
+    function friendlySpeechError(errCode) {
+      if (errCode === "not-allowed" || errCode === "service-not-allowed") {
+        return "Microphone access is blocked. Click the lock or tune icon in Chrome's address bar, allow Microphone for this page, and try again.";
+      }
+      if (errCode === "network") {
+        return "No network connection for speech-to-text. Chrome needs internet access to transcribe speech.";
+      }
+      if (errCode === "no-speech") return "";
+      return "Speech recognition paused (" + errCode + "). Keep speaking or check your microphone.";
+    }
+
+    function startRecognition(mode, onUpdate, onError, onReady = null) {
+      stopRecognition();
+      if (!SpeechRecognitionAPI) {
+        onError("Use Google Chrome on a laptop for live speech-to-text.", true);
+        return;
+      }
+
+      state.recognitionMode = mode;
+      let readyFired = false;
+      const rec = new SpeechRecognitionAPI();
+      rec.lang = "en-US";
+      rec.continuous = true;
+      rec.interimResults = true;
+
+      rec.onstart = () => {
+        if (!readyFired) {
+          readyFired = true;
+          if (typeof onReady === "function") onReady();
+        }
+      };
+
+      rec.onresult = (event) => {
+        let interim = "";
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          const res = event.results[i];
+          const text = res[0].transcript.trim();
+          if (res.isFinal) {
+            if (text) onUpdate({ isFinal: true, text });
+          } else {
+            interim += (interim ? " " : "") + text;
+          }
+        }
+        onUpdate({ isFinal: false, text: interim });
+      };
+
+      rec.onerror = (event) => {
+        const msg = friendlySpeechError(event.error);
+        const isFatal = event.error === "not-allowed" || event.error === "service-not-allowed" || event.error === "audio-capture";
+        if (msg) onError(msg, isFatal && !readyFired);
+        if (isFatal) {
+          state.recognitionMode = null;
+        }
+      };
+
+      rec.onend = () => {
+        const shouldKeepRunning =
+          (state.recognitionMode === "pres" && state.presRunning) ||
+          (state.recognitionMode === "int" && state.intRunning && state.intAnswering) ||
+          state.recognitionMode === "test";
+        if (shouldKeepRunning) {
+          try { rec.start(); } catch {}
+        }
+      };
+
+      state.recognition = rec;
+      try {
+        rec.start();
+      } catch {
+        onError("Could not start microphone. Please check your Chrome permissions.", true);
+      }
+    }
+
+    function stopRecognition() {
+      state.recognitionMode = null;
+      if (state.recognition) {
+        try { state.recognition.onend = null; state.recognition.stop(); } catch {}
+        state.recognition = null;
+      }
+    }
+
+    /* ---------- SCREEN 1: SETUP & PDF HANDLING ---------- */
+    function updateStartButtonState() {
+      state.researchQuestion = $("researchQuestionInput").value.trim();
+      state.initials = $("initialsInput").value.trim();
+      const ready = Boolean(state.researchQuestion && state.pdfDoc);
+      $("startPresScreenBtn").disabled = !ready;
+      if (!state.pdfDoc) {
+        $("startRequirementMsg").textContent =
+          "Upload your Support PDF to begin. You must use it during the exam, so the mock exam uses it too.";
+      } else if (!state.researchQuestion) {
+        $("startRequirementMsg").textContent = "Enter your research question or project title above to begin.";
+      } else {
+        $("startRequirementMsg").textContent = "Ready. Click Start presentation when you're set.";
+      }
+    }
+
+    $("researchQuestionInput").addEventListener("input", updateStartButtonState);
+    $("initialsInput").addEventListener("input", updateStartButtonState);
+
+    $("uploadPdfBtn").addEventListener("click", () => $("pdfFileInput").click());
+    $("replacePdfBtn").addEventListener("click", () => $("pdfFileInput").click());
+
+    const dropzone = $("pdfDropzone");
+    dropzone.addEventListener("dragover", (e) => { e.preventDefault(); dropzone.classList.add("dragover"); });
+    dropzone.addEventListener("dragleave", () => dropzone.classList.remove("dragover"));
+    dropzone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      dropzone.classList.remove("dragover");
+      if (e.dataTransfer.files && e.dataTransfer.files[0]) handlePdfFile(e.dataTransfer.files[0]);
+    });
+
+    $("pdfFileInput").addEventListener("change", (e) => {
+      if (e.target.files && e.target.files[0]) handlePdfFile(e.target.files[0]);
+      e.target.value = "";
+    });
+
+    async function handlePdfFile(file) {
+      const errEl = $("pdfError");
+      errEl.classList.add("hidden");
+
+      if (!file.name.toLowerCase().endsWith(".pdf") && file.type !== "application/pdf") {
+        errEl.textContent = "Please upload a PDF file (.pdf). If your Support is in Canva or Google Docs, download it as a PDF first.";
+        errEl.classList.remove("hidden");
+        return;
+      }
+      if (file.size > 30 * 1024 * 1024) {
+        errEl.textContent = "This PDF is larger than 30 MB. Try exporting a smaller PDF from Canva (PDF Standard instead of PDF Print).";
+        errEl.classList.remove("hidden");
+        return;
+      }
+
+      try {
+        const buffer = await file.arrayBuffer();
+        const pdf = await pdfjsLib.getDocument({ data: buffer }).promise;
+
+        state.pdfDoc = pdf;
+        state.pdfFileName = file.name;
+        state.pdfNumPages = pdf.numPages;
+        state.currentSupportPage = 1;
+        state.pdfPagesText = [];
+
+        const thumbsEl = $("pdfThumbs");
+        thumbsEl.innerHTML = "";
+
+        let combinedText = "";
+        for (let p = 1; p <= pdf.numPages; p++) {
+          const page = await pdf.getPage(p);
+          const textContent = await page.getTextContent();
+          const pageText = textContent.items.map((it) => it.str).join(" ").replace(/\s+/g, " ").trim();
+          state.pdfPagesText.push(pageText);
+          combinedText += (combinedText ? "\n\n" : "") + `[Page ${p}]\n` + pageText;
+
+          const viewport = page.getViewport({ scale: 0.3 });
+          const card = document.createElement("div");
+          card.className = "thumb-card";
+          const canvas = document.createElement("canvas");
+          canvas.width = viewport.width;
+          canvas.height = viewport.height;
+          await page.render({ canvasContext: canvas.getContext("2d"), viewport }).promise;
+          const lbl = document.createElement("div");
+          lbl.className = "thumb-label";
+          lbl.textContent = "Page " + p;
+          card.appendChild(canvas);
+          card.appendChild(lbl);
+          thumbsEl.appendChild(card);
+        }
+
+        state.pdfFullText = combinedText.trim();
+        const plainChars = state.pdfPagesText.join(" ").replace(/\s+/g, "").length;
+        state.pdfUnreadable = plainChars < 100;
+
+        $("pdfFileName").textContent = file.name;
+        $("pdfPageCount").textContent = ` (${pdf.numPages} ${pdf.numPages === 1 ? "page" : "pages"})`;
+        $("pdfPageWarn").classList.toggle("hidden", pdf.numPages <= 4);
+        $("pdfUnreadableWarn").classList.toggle("hidden", !state.pdfUnreadable);
+        $("pdfStatus").classList.remove("hidden");
+        updateStartButtonState();
+      } catch {
+        errEl.textContent = "Could not open this PDF. Please make sure it isn't password-protected or corrupted.";
+        errEl.classList.remove("hidden");
+      }
+    }
+
+    async function renderSupportPage(canvasEl, labelEl, prevBtn, nextBtn) {
+      if (!state.pdfDoc) return;
+      const pageNum = Math.min(Math.max(1, state.currentSupportPage), state.pdfNumPages);
+      state.currentSupportPage = pageNum;
+
+      const page = await state.pdfDoc.getPage(pageNum);
+      const baseViewport = page.getViewport({ scale: 1 });
+      const scale = 540 / baseViewport.width;
+      const viewport = page.getViewport({ scale });
+
+      canvasEl.width = viewport.width;
+      canvasEl.height = viewport.height;
+      await page.render({ canvasContext: canvasEl.getContext("2d"), viewport }).promise;
+
+      labelEl.textContent = `Page ${pageNum} of ${state.pdfNumPages}`;
+      prevBtn.disabled = pageNum <= 1;
+      nextBtn.disabled = pageNum >= state.pdfNumPages;
+    }
+
+    function wireSupportNav(prevBtn, nextBtn, canvasEl, labelEl) {
+      prevBtn.addEventListener("click", () => {
+        if (state.currentSupportPage > 1) {
+          state.currentSupportPage--;
+          renderSupportPage(canvasEl, labelEl, prevBtn, nextBtn);
+        }
+      });
+      nextBtn.addEventListener("click", () => {
+        if (state.currentSupportPage < state.pdfNumPages) {
+          state.currentSupportPage++;
+          renderSupportPage(canvasEl, labelEl, prevBtn, nextBtn);
+        }
+      });
+    }
+
+    wireSupportNav($("presPrevPageBtn"), $("presNextPageBtn"), $("presSupportCanvas"), $("presPageLabel"));
+    wireSupportNav($("intPrevPageBtn"), $("intNextPageBtn"), $("intSupportCanvas"), $("intPageLabel"));
+
+    $("testMediaBtn").addEventListener("click", async () => {
+      $("mediaTestArea").classList.remove("hidden");
+      $("stopTestMediaBtn").classList.remove("hidden");
+      $("testMediaError").classList.add("hidden");
+      state.testTranscriptText = "";
+      $("testTranscript").textContent = "Listening...";
+
+      state.cameraEnabled = true;
+      await attachCameraTo($("testVideo"), $("testCamOff"), null);
+
+      startRecognition(
+        "test",
+        ({ isFinal, text }) => {
+          if (isFinal) state.testTranscriptText += (state.testTranscriptText ? " " : "") + text;
+          $("testTranscript").innerHTML =
+            escapeHtml(state.testTranscriptText) +
+            (isFinal ? "" : ` <span class="transcript-interim">${escapeHtml(text)}</span>`);
+        },
+        (msg) => {
+          $("testMediaError").textContent = msg;
+          $("testMediaError").classList.remove("hidden");
+        }
+      );
+    });
+
+    function stopMediaTest() {
+      stopRecognition();
+      stopCameraStream();
+      $("mediaTestArea").classList.add("hidden");
+      $("stopTestMediaBtn").classList.add("hidden");
+    }
+
+    $("stopTestMediaBtn").addEventListener("click", stopMediaTest);
+
+    $("rubricTextarea").value = getRubric();
+    $("teacherSettingsToggle").addEventListener("click", () => $("teacherPanel").classList.toggle("hidden"));
+    $("saveRubricBtn").addEventListener("click", () => {
+      try {
+        localStorage.setItem(RUBRIC_STORAGE_KEY, $("rubricTextarea").value.trim() || DEFAULT_RUBRIC);
+        $("rubricSavedMsg").textContent = "Saved on this device.";
+      } catch {
+        $("rubricSavedMsg").textContent = "Could not save to localStorage.";
+      }
+    });
+    $("restoreRubricBtn").addEventListener("click", () => {
+      $("rubricTextarea").value = DEFAULT_RUBRIC;
+      try { localStorage.removeItem(RUBRIC_STORAGE_KEY); } catch {}
+      $("rubricSavedMsg").textContent = "Restored official default rubric.";
+    });
+
+    $("startPresScreenBtn").addEventListener("click", () => {
+      unlockStep(2);
+      goToStep(2);
+    });
+
+    /* ---------- PRESENTATION ANALYTICS ENGINE ---------- */
+    function extractSupportTerms(pagesText) {
+      if (state.pdfUnreadable || !pagesText.length) return [];
+
+      const phrasePageCount = new Map();
+      const candidateRegex =
+        /(?:["“”']([^"“”']{3,45})["“”']|\b([A-Z][a-zÀ-ÖØ-öø-ÿ'-]+(?:\s+(?:de|du|des|la|le|of|the|and|&|for|in)?\s*[A-Z][a-zÀ-ÖØ-öø-ÿ'-]+){0,3})\b|\b((?:18|19|20)\d{2})\b|\b(\d+(?:[.,]\d+)?%|\$?\d+(?:[.,]\d+)?\s?(?:million|billion|thousand|km|miles|years|kg|tons))\b)/g;
+
+      const perPageSets = pagesText.map((txt) => {
+        const s = new Set();
+        const cleanTxt = txt.replace(/\b\d+\s*\/\s*\d+\b/g, " ");
+        let m;
+        while ((m = candidateRegex.exec(cleanTxt)) !== null) {
+          const term = (m[1] || m[2] || m[3] || m[4] || "").trim();
+          if (term.length < 3 || term.length > 42) continue;
+          if (/^page\s*\d+$/i.test(term)) continue;
+          if (/^(the|and|for|with|from|this|that|what|how|why|who|where|when|sources?|bibliography|introduction|conclusion|part|section|figure|source|cdm|bfi|support|portal)$/i.test(term)) continue;
+          if (state.initials && term.toLowerCase() === state.initials.toLowerCase()) continue;
+          s.add(term);
+        }
+        return s;
+      });
+
+      perPageSets.forEach((set) => {
+        set.forEach((term) => {
+          const key = term.toLowerCase();
+          phrasePageCount.set(key, (phrasePageCount.get(key) || 0) + 1);
+        });
+      });
+
+      const uniqueTerms = new Map();
+      perPageSets.forEach((set) => {
+        set.forEach((term) => {
+          const key = term.toLowerCase();
+          if (pagesText.length >= 2 && phrasePageCount.get(key) >= pagesText.length) return;
+          if (!uniqueTerms.has(key)) uniqueTerms.set(key, term);
+        });
+      });
+
+      return [...uniqueTerms.values()]
+        .sort((a, b) => {
+          const score = (t) => (/\s/.test(t) ? 3 : 0) + (/\d/.test(t) ? 2 : 0) + (t.length > 6 ? 1 : 0);
+          return score(b) - score(a);
+        })
+        .slice(0, 24);
+    }
+
+    function computePresentationAnalysis() {
+      const text = state.presTranscript || "";
+      const lower = text.toLowerCase();
+      const words = countWords(text);
+      const mins = state.presElapsedSec / 60;
+      const wpm = mins > 0.05 ? Math.round(words / mins) : 0;
+
+      const diff = state.presElapsedSec - 600;
+      let timeStatus = "On target";
+      if (diff < -30) timeStatus = `${formatMMSS(Math.abs(diff))} short`;
+      else if (diff > 30) timeStatus = `${formatMMSS(diff)} over`;
+
+      let paceNote = "Steady pace";
+      if (wpm === 0) paceNote = "No words captured";
+      else if (wpm < 110) paceNote = "Slow (under 110 WPM)";
+      else if (wpm > 165) paceNote = "Fast (over 165 WPM)";
+      else if (wpm >= 120 && wpm <= 160) paceNote = "Good pace (120–160 WPM)";
+
+      const totalBins = Math.max(1, Math.ceil(Math.max(1, state.presElapsedSec) / 60));
+      const binWords = new Array(totalBins).fill(0);
+      state.presSegments.forEach((seg) => {
+        const idx = Math.min(totalBins - 1, Math.max(0, Math.floor(seg.timeSec / 60)));
+        binWords[idx] += countWords(seg.text);
+      });
+      const minuteWpm = binWords.map((wc, idx) => {
+        const isLast = idx === totalBins - 1;
+        const binSec = isLast ? Math.max(10, state.presElapsedSec - idx * 60) : 60;
+        return { minute: idx + 1, wpm: Math.round((wc / binSec) * 60), words: wc };
+      });
+
+      const fillerMap = new Map();
+      let fillerTotal = 0;
+      let fm;
+      FILLER_REGEX.lastIndex = 0;
+      while ((fm = FILLER_REGEX.exec(text)) !== null) {
+        const key = fm[1].toLowerCase().replace(/\s+/g, " ");
+        fillerMap.set(key, (fillerMap.get(key) || 0) + 1);
+        fillerTotal++;
+      }
+      const fillerList = [...fillerMap.entries()].sort((a, b) => b[1] - a[1]);
+      const fillersPerMin = mins > 0.05 ? (fillerTotal / mins).toFixed(1) : "0.0";
+
+      const pauseCount = state.presPauses.length;
+      const longestPause = pauseCount ? Math.max(...state.presPauses) : 0;
+
+      const wordFreq = new Map();
+      (lower.match(/[a-zà-öø-ÿ'-]{4,}/g) || []).forEach((w) => {
+        if (STOP_WORDS.has(w)) return;
+        wordFreq.set(w, (wordFreq.get(w) || 0) + 1);
+      });
+      const overused = [...wordFreq.entries()]
+        .filter(([, count]) => count >= 4)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 12);
+
+      const countriesMentioned = COUNTRY_LIST.filter((c) => new RegExp("\\b" + c + "\\b", "i").test(lower));
+      const essentials = [
+        {
+          label: "Thematic portal (Penser la société, Habiter le monde, or Construire l'avenir)",
+          hit: /(penser la soci[eé]t[eé]|thinking about society|habiter le monde|inhabiting the world|construire l['’ ]?avenir|building the future|\bportal\b)/i.test(lower)
+        },
+        {
+          label: "International partner (or outreach attempts)",
+          hit: /\b(partner|partnership|interview|interviewed|contacted|reached out)\b/i.test(lower)
+        },
+        {
+          label: "Cross-cultural dimension (comparison or 2+ countries)",
+          hit: /\b(cross[- ]cultural|compare|compared|comparison|in contrast|whereas)\b/i.test(lower) || countriesMentioned.length >= 2
+        },
+        {
+          label: "Research question",
+          hit: /\b(my question|research question|probl[eé]matique|to what extent|how has|why)\b/i.test(lower)
+        },
+        {
+          label: "Personal gains (knowledge, skills, curiosity)",
+          hit: /\b(i learned|i learnt|i reali[sz]ed|skills|this project taught me|curiosity)\b/i.test(lower)
+        }
+      ];
+      const essentialsHitCount = essentials.filter((e) => e.hit).length;
+
+      const supportTerms = extractSupportTerms(state.pdfPagesText);
+      const supportMentioned = [];
+      const supportMissed = [];
+      supportTerms.forEach((term) => {
+        const tLower = term.toLowerCase();
+        const found = lower.includes(tLower) || (tLower.includes(" ") && tLower.split(/\s+/).filter((p) => p.length > 3).every((p) => lower.includes(p)));
+        if (found) supportMentioned.push(term);
+        else supportMissed.push(term);
+      });
+
+      return {
+        words, wpm, timeStatus, paceNote,
+        minuteWpm, fillerTotal, fillersPerMin, fillerList,
+        pauseCount, longestPause, overused,
+        essentials, essentialsHitCount,
+        supportMentioned, supportMissed
+      };
+    }
+
+    /* ---------- SCREEN 2: PRESENTATION (10:00) ---------- */
+    function renderPresTranscript() {
+      const finals = state.presSegments.map((s) => s.text).join(" ");
+      $("presTranscriptBox").innerHTML =
+        escapeHtml(finals) +
+        (state.presInterim ? ` <span class="transcript-interim">${escapeHtml(state.presInterim)}</span>` : "");
+      $("presTranscriptBox").scrollTop = $("presTranscriptBox").scrollHeight;
+    }
+
+    $("presStartBtn").addEventListener("click", async () => {
+      const startBtn = $("presStartBtn");
+      startBtn.disabled = true;
+      startBtn.textContent = "Starting mic...";
+      $("presAnalysisCard").classList.add("hidden");
+      $("presError").classList.add("hidden");
+      $("presCue").classList.add("hidden");
+      $("presProgress").classList.remove("over");
+      $("presProgress").style.width = "0%";
+      $("presClock").textContent = "00:00";
+
+      // Request camera permission first (if enabled and not yet active) before the clock starts
+      if (state.cameraEnabled && (!state.cameraStream || !state.cameraStream.active)) {
+        await attachCameraTo($("presVideo"), $("presCamOff"), $("presCamToggleBtn"));
+      }
+
+      state.presRunning = false;
+      state.presDone = false;
+      state.presSegments = [];
+      state.presPauses = [];
+      state.presInterim = "";
+      state.presElapsedSec = 0;
+      renderPresTranscript();
+
+      startRecognition(
+        "pres",
+        ({ isFinal, text }) => {
+          const now = Date.now();
+          if (text) {
+            const gapSec = (now - state.presLastActivityMs) / 1000;
+            if (gapSec > 3.0 && state.presSegments.length > 0) {
+              state.presPauses.push(Math.round(gapSec * 10) / 10);
+            }
+            state.presLastActivityMs = now;
+          }
+          if (isFinal) {
+            const tSec = Math.round((now - state.presStartMs) / 1000);
+            state.presSegments.push({ timeSec: tSec, text });
+            state.presInterim = "";
+          } else {
+            state.presInterim = text;
+          }
+          renderPresTranscript();
+        },
+        (msg, isFatal) => {
+          $("presError").textContent = msg;
+          $("presError").classList.remove("hidden");
+          if (isFatal && !state.presRunning) {
+            startBtn.disabled = false;
+            startBtn.textContent = "Start presentation";
+          }
+        },
+        () => {
+          // Microphone is live — start the 10:00 presentation clock now
+          state.presRunning = true;
+          state.presStartMs = Date.now();
+          state.presLastActivityMs = Date.now();
+          state.presElapsedSec = 0;
+
+          startBtn.disabled = false;
+          startBtn.textContent = "Start presentation";
+          startBtn.classList.add("hidden");
+          $("presStopBtn").classList.remove("hidden");
+
+          clearInterval(state.presTimerId);
+          state.presTimerId = setInterval(() => {
+            state.presElapsedSec = Math.floor((Date.now() - state.presStartMs) / 1000);
+            $("presClock").textContent = formatMMSS(state.presElapsedSec);
+            const pct = Math.min(100, (state.presElapsedSec / 600) * 100);
+            $("presProgress").style.width = pct + "%";
+
+            const cue = $("presCue");
+            if (state.presElapsedSec >= 600) {
+              $("presProgress").classList.add("over");
+              cue.textContent = "Over 10:00";
+              cue.className = "clock-cue red";
+            } else if (state.presElapsedSec >= 540) {
+              cue.textContent = "1 minute left";
+              cue.className = "clock-cue amber";
+            } else {
+              cue.classList.add("hidden");
+            }
+          }, 500);
+        }
+      );
+    });
+
+    $("presStopBtn").addEventListener("click", () => {
+      state.presRunning = false;
+      state.presDone = true;
+      clearInterval(state.presTimerId);
+      stopRecognition();
+
+      if (state.presInterim.trim()) {
+        state.presSegments.push({ timeSec: state.presElapsedSec, text: state.presInterim.trim() });
+        state.presInterim = "";
+      }
+      state.presTranscript = state.presSegments.map((s) => s.text).join(" ").trim();
+      renderPresTranscript();
+
+      $("presStopBtn").classList.add("hidden");
+      $("presStartBtn").classList.remove("hidden");
+
+      state.presAnalysis = computePresentationAnalysis();
+      renderPresAnalysis();
+      unlockStep(3);
+    });
+
+    function renderPresAnalysis() {
+      const a = state.presAnalysis || computePresentationAnalysis();
+      state.presAnalysis = a;
+
+      $("presStatsGrid").innerHTML = `
+        <div class="stat-card">
+          <div class="stat-label">Time vs 10:00</div>
+          <div class="stat-value">${formatMMSS(state.presElapsedSec)}</div>
+          <div class="small muted">${escapeHtml(a.timeStatus)}</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Overall pace</div>
+          <div class="stat-value">${a.wpm} WPM</div>
+          <div class="small muted">${a.words} words · ${escapeHtml(a.paceNote)}</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Filler words</div>
+          <div class="stat-value">${a.fillerTotal}</div>
+          <div class="small muted">${a.fillersPerMin} / min (minimum)</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Pauses &gt; 3s</div>
+          <div class="stat-value">${a.pauseCount}</div>
+          <div class="small muted">${a.pauseCount ? "Longest: " + a.longestPause.toFixed(1) + "s" : "None detected"}</div>
+        </div>
+      `;
+
+      const maxWpm = Math.max(180, ...a.minuteWpm.map((b) => b.wpm));
+      $("wpmChart").innerHTML = a.minuteWpm
+        .map((b) => {
+          const pct = Math.max(5, Math.round((b.wpm / maxWpm) * 100));
+          const cls = b.wpm > 165 ? "fast" : b.wpm > 0 && b.wpm < 110 ? "slow" : "";
+          return `
+            <div class="wpm-bar-col" title="Minute ${b.minute}: ${b.wpm} WPM (${b.words} words)">
+              <span class="wpm-bar-val">${b.wpm}</span>
+              <div class="wpm-bar-fill ${cls}" style="height: ${pct}%;"></div>
+              <span class="wpm-bar-lbl">Min ${b.minute}</span>
+            </div>
+          `;
+        })
+        .join("");
+
+      $("essentialsList").innerHTML = a.essentials
+        .map(
+          (item) => `
+          <li>
+            <span class="check-badge ${item.hit ? "yes" : "no"}" aria-label="${item.hit ? "Mentioned" : "Not detected"}">${item.hit ? "✓" : "○"}</span>
+            <span>${escapeHtml(item.label)}</span>
+          </li>
+        `
+        )
+        .join("");
+
+      $("fillerBreakdown").innerHTML = a.fillerList.length
+        ? a.fillerList.map(([word, count]) => `<span class="chip filler">"${escapeHtml(word)}" × ${count}</span>`).join("")
+        : `<span class="small muted">None detected in the transcript.</span>`;
+
+      $("overusedList").innerHTML = a.overused.length
+        ? a.overused.map(([word, count]) => `<span class="chip">${escapeHtml(word)} × ${count}</span>`).join("")
+        : `<span class="small muted">No content words repeated 4+ times.</span>`;
+
+      if (!state.pdfUnreadable && (a.supportMentioned.length || a.supportMissed.length)) {
+        $("supportCheckPanel").classList.remove("hidden");
+        $("supportMentionedList").innerHTML = a.supportMentioned.length
+          ? a.supportMentioned.map((t) => `<span class="chip ok">✓ ${escapeHtml(t)}</span>`).join("")
+          : `<span class="small muted">None matched automatically.</span>`;
+        $("supportMissedList").innerHTML = a.supportMissed.length
+          ? a.supportMissed.map((t) => `<span class="chip warn">${escapeHtml(t)}</span>`).join("")
+          : `<span class="small muted">You mentioned every extracted term!</span>`;
+      } else {
+        $("supportCheckPanel").classList.add("hidden");
+      }
+
+      $("presFinalTranscript").innerHTML = state.presTranscript
+        ? highlightFillersHtml(state.presTranscript)
+        : "<span class='muted'>(No speech was transcribed.)</span>";
+
+      $("presAnalysisCard").classList.remove("hidden");
+    }
+
+    $("redoPresBtn").addEventListener("click", () => $("redoPresConfirm").classList.remove("hidden"));
+    $("redoPresNoBtn").addEventListener("click", () => $("redoPresConfirm").classList.add("hidden"));
+    $("redoPresYesBtn").addEventListener("click", () => {
+      $("redoPresConfirm").classList.add("hidden");
+      state.presSegments = [];
+      state.presPauses = [];
+      state.presTranscript = "";
+      state.presElapsedSec = 0;
+      state.presDone = false;
+      state.presAnalysis = null;
+      $("presClock").textContent = "00:00";
+      $("presProgress").style.width = "0%";
+      $("presProgress").classList.remove("over");
+      $("presCue").classList.add("hidden");
+      $("presTranscriptBox").textContent = "";
+      $("presAnalysisCard").classList.add("hidden");
+    });
+
+    $("goToQuestionsBtn").addEventListener("click", () => {
+      unlockStep(3);
+      goToStep(3);
+    });
+
+    function wireMobileToggle(tBtn, sBtn, tWrap, sWrap) {
+      tBtn.addEventListener("click", () => {
+        tBtn.classList.add("btn-primary");
+        sBtn.classList.remove("btn-primary");
+        tWrap.classList.remove("narrow-hidden");
+        sWrap.classList.add("narrow-hidden");
+      });
+      sBtn.addEventListener("click", () => {
+        sBtn.classList.add("btn-primary");
+        tBtn.classList.remove("btn-primary");
+        sWrap.classList.remove("narrow-hidden");
+        tWrap.classList.add("narrow-hidden");
+      });
+    }
+    wireMobileToggle($("presShowTranscriptBtn"), $("presShowSupportBtn"), $("presTranscriptWrap"), $("presSupportWrap"));
+    wireMobileToggle($("intShowTranscriptBtn"), $("intShowSupportBtn"), $("intTranscriptWrap"), $("intSupportWrap"));
+
+    /* ---------- SCREEN 3: GET YOUR INTERVIEW QUESTIONS (STRICT SCOPE) ---------- */
+    function buildQuestionsPrompt() {
+      const supportBlock = state.pdfUnreadable
+        ? "The student's Support document is attached."
+        : `SUPPORT DOCUMENT (text extracted automatically from a designed PDF; the order of lines may be jumbled):\n${state.pdfFullText}`;
+
+      return `You are a fair, supportive jury member for the CDM (Connaissance du monde) oral exam of the French International Baccalaureate. The candidate, aiming for C1 English, has just given a 10-minute presentation of their individual research project, carried out with an international partner and linked to one of three thematic portals (Penser la société, Habiter le monde, Construire l'avenir). They used the Support document below.
+
+STRICT SCOPE RULE (follow carefully):
+- Every question MUST stay strictly within the scope of the candidate's actual project, the specific countries/cultures/case studies they chose, their Support document, and what they actually presented.
+- Do NOT ask "gotcha" questions, do NOT test outside trivia, and do NOT ask why they didn't study other countries, regions, time periods, or topics outside their chosen focus (for example, if their project compares two specific countries, ask them to sharpen or deepen their comparison between those two—never ask whether they looked at a third country).
+- Ground every question in something the candidate actually said in their transcript or included on their Support.
+
+Write exactly 8 questions for the 10-minute interview that follows, covering:
+1. Their research question and its link to the thematic portal(s): ask them to clarify or justify how their project connects to that portal.
+2. A fair challenge to their analysis: a counterargument, a nuance, or a claim they made in their presentation that could be supported more deeply.
+3. Their cross-cultural references: ask them to compare the specific countries or cultures in their project more precisely, or to nuance a similarity or difference they already raised (stay strictly within the countries/cultures they studied).
+4. A choice they made within their project (lens object, method, sources, or angle): ask them to justify why that choice helped answer their research question.
+5. Their partner: what the partner contributed and how that exchange shaped their thinking or project. If they had no partner, ask what outreach they tried, why they chose that partner, and how they would have used one.
+6. What they gained: knowledge, skills, and how carrying out this project developed their personal intellectual curiosity.
+7. A specific item on their Support that they did not discuss or only mentioned briefly.
+8. Reflection on their own project: what they would refine within this project if they had more time, or one open question their own findings left them thinking about.
+
+Each question must be answerable in about 1 minute.
+IMPORTANT FORMATTING: Put ONLY the 8 numbered questions (numbered 1. to 8., one per line) inside a single plain-text copyable code block (using triple backticks \`\`\`text) so the student can copy them in one click. Include no headings, no answers, and no commentary outside or inside the box.
+
+RESEARCH QUESTION / PROJECT TITLE:
+${state.researchQuestion}
+
+${supportBlock}
+
+PRESENTATION TRANSCRIPT (${formatMMSS(state.presElapsedSec)}):
+${state.presTranscript || "(No transcript captured.)"}`;
+    }
+
+    async function copyWithFallback(text, confirmEl, fallbackWrap, fallbackBox) {
+      fallbackWrap.classList.add("hidden");
+      confirmEl.textContent = "";
+      try {
+        await navigator.clipboard.writeText(text);
+        confirmEl.textContent = "Copied!";
+      } catch {
+        fallbackBox.value = text;
+        fallbackWrap.classList.remove("hidden");
+        fallbackBox.focus();
+        fallbackBox.select();
+      }
+    }
+
+    $("copyQPromptBtn").addEventListener("click", () => {
+      copyWithFallback(buildQuestionsPrompt(), $("copyQConfirm"), $("copyQFallback"), $("copyQFallbackBox"));
+    });
+
+    function parseQuestionsFromPaste(raw) {
+      const cleaned = stripOuterCodeFences(raw);
+      const lines = cleaned.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+
+      let parsed = lines
+        .filter((line) => /^\d+\s*[\.\)\:\-]\s+/.test(line))
+        .map((line) => stripInlineMarkdown(line.replace(/^\d+\s*[\.\)\:\-]\s+/, "").trim()))
+        .filter(Boolean);
+
+      if (parsed.length < 5) {
+        const questionLines = lines
+          .map((line) => stripInlineMarkdown(line.replace(/^[-*•]\s+/, "").trim()))
+          .filter((line) => line.length >= 15 && /\?["”']?$/.test(line));
+        if (questionLines.length >= 5) parsed = questionLines;
+      }
+
+      if (parsed.length < 5) {
+        const substantial = lines
+          .map((line) => stripInlineMarkdown(line.replace(/^[-*•]\s+/, "").trim()))
+          .filter((line) => line.length >= 20 && !/^(here are|sure|certainly|below are|questions?:)/i.test(line));
+        if (substantial.length >= 5) parsed = substantial;
+      }
+
+      return parsed;
+    }
+
+    $("loadQuestionsBtn").addEventListener("click", () => {
+      const raw = $("questionsPasteBox").value || "";
+      const errEl = $("questionsParseError");
+      errEl.classList.add("hidden");
+
+      const parsed = parseQuestionsFromPaste(raw);
+
+      if (parsed.length < 5) {
+        errEl.textContent = "Could not find at least 5 questions. Make sure you copied the AI's whole reply (one question per line).";
+        errEl.classList.remove("hidden");
+        $("questionsReadyBox").classList.add("hidden");
+        return;
+      }
+
+      state.questions = parsed;
+      updateQuestionsReadyUI();
+      unlockStep(4);
+    });
+
+    function updateQuestionsReadyUI() {
+      $("questionsLoadedCount").textContent = `${state.questions.length} questions loaded`;
+      $("questionsReadyBox").classList.remove("hidden");
+
+      const list = $("questionsEditList");
+      list.innerHTML = "";
+      state.questions.forEach((q, idx) => {
+        const row = document.createElement("div");
+        row.className = "question-edit-row";
+
+        const input = document.createElement("input");
+        input.type = "text";
+        input.value = q;
+        input.setAttribute("aria-label", `Question ${idx + 1}`);
+        input.addEventListener("input", () => { state.questions[idx] = input.value.trim(); });
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.textContent = "Delete";
+        delBtn.addEventListener("click", () => {
+          state.questions.splice(idx, 1);
+          updateQuestionsReadyUI();
+        });
+
+        row.appendChild(input);
+        row.appendChild(delBtn);
+        list.appendChild(row);
+      });
+    }
+
+    $("toggleCheckQuestionsBtn").addEventListener("click", () => $("checkQuestionsEditor").classList.toggle("hidden"));
+    $("startInterviewScreenBtn").addEventListener("click", () => {
+      unlockStep(4);
+      goToStep(4);
+    });
+
+    /* ---------- SCREEN 4: INTERVIEW (10:00) ---------- */
+    function renderIntTranscript() {
+      const finals = state.intCurrentSegments.map((s) => s.text).join(" ");
+      $("intTranscriptBox").innerHTML =
+        escapeHtml(finals) +
+        (state.intCurrentInterim ? ` <span class="transcript-interim">${escapeHtml(state.intCurrentInterim)}</span>` : "");
+      $("intTranscriptBox").scrollTop = $("intTranscriptBox").scrollHeight;
+    }
+
+    function ensureInterviewSessionClock() {
+      if (state.intSessionStarted) return;
+      state.intSessionStarted = true;
+      state.intStartMs = Date.now();
+      clearInterval(state.intTimerId);
+      state.intTimerId = setInterval(() => {
+        state.intElapsedSec = Math.floor((Date.now() - state.intStartMs) / 1000);
+        $("intSessionClock").textContent = formatMMSS(state.intElapsedSec);
+        const pct = Math.min(100, (state.intElapsedSec / 600) * 100);
+        $("intProgress").style.width = pct + "%";
+
+        if (state.intAnswering && state.intQStartMs > 0) {
+          const ansSec = Math.floor((Date.now() - state.intQStartMs) / 1000);
+          $("intAnswerTimer").textContent = "Answer: " + formatMMSS(ansSec);
+          $("intAnswerTimer").classList.toggle("amber", ansSec >= 90);
+        }
+
+        if (state.intElapsedSec >= 600 && !state.intFinishAfterCurrent) {
+          state.intFinishAfterCurrent = true;
+          $("intProgress").classList.add("over");
+          $("intCue").textContent = "10:00 reached — finish this answer";
+          $("intCue").className = "clock-cue red";
+          $("intNextQBtn").textContent = "Finish interview";
+        }
+      }, 500);
+    }
+
+    function beginListeningForCurrentAnswer(isResume = false) {
+      if (!state.intRunning || state.intAnswering) return;
+      state.intSpeaking = false;
+      $("startAnsweringNowBtn").classList.add("hidden");
+      if (!isResume) $("intAnswerTimer").textContent = "Starting mic...";
+
+      startRecognition(
+        "int",
+        ({ isFinal, text }) => {
+          if (isFinal) {
+            const tSec = state.intSessionStarted ? Math.round((Date.now() - state.intStartMs) / 1000) : 0;
+            state.intCurrentSegments.push({ timeSec: tSec, text });
+            state.intCurrentInterim = "";
+          } else {
+            state.intCurrentInterim = text;
+          }
+          renderIntTranscript();
+        },
+        (msg, isFatal) => {
+          $("intError").textContent = msg;
+          $("intError").classList.remove("hidden");
+          if (isFatal && !state.intAnswering) {
+            $("intAnswerTimer").textContent = "Mic blocked";
+          }
+        },
+        () => {
+          // Mic is confirmed active — start answer & session clocks without losing time
+          state.intAnswering = true;
+          if (!isResume || state.intQStartMs === 0) {
+            state.intQStartMs = Date.now();
+            $("intAnswerTimer").textContent = "Answer: 00:00";
+          }
+          ensureInterviewSessionClock();
+        }
+      );
+    }
+
+    function showCurrentQuestion() {
+      stopRecognition();
+      const total = state.questions.length;
+      const q = state.questions[state.intQIndex];
+      $("intQCounter").textContent = `Question ${state.intQIndex + 1} of ${total}`;
+      $("intQuestionText").textContent = q;
+      $("intNextQBtn").textContent =
+        state.intQIndex === total - 1 || state.intFinishAfterCurrent ? "Finish interview" : "Next question";
+
+      state.intQStartMs = 0;
+      state.intAnswering = false;
+      state.intCurrentSegments = [];
+      state.intCurrentInterim = "";
+      $("intAnswerTimer").classList.remove("amber");
+      renderIntTranscript();
+
+      if (state.ttsMuted || !window.speechSynthesis) {
+        beginListeningForCurrentAnswer(false);
+      } else {
+        state.intSpeaking = true;
+        $("intAnswerTimer").textContent = "Examiner speaking...";
+        $("startAnsweringNowBtn").classList.remove("hidden");
+        const qIdxAtSpeak = state.intQIndex;
+        speakText(q, false, () => {
+          if (state.intRunning && state.intQIndex === qIdxAtSpeak && !state.intAnswering) {
+            beginListeningForCurrentAnswer(false);
+          }
+        });
+      }
+    }
+
+    $("intBeginBtn").addEventListener("click", async () => {
+      if (!state.questions.length) return;
+      const beginBtn = $("intBeginBtn");
+      beginBtn.disabled = true;
+      beginBtn.textContent = "Preparing...";
+
+      if (state.cameraEnabled && (!state.cameraStream || !state.cameraStream.active)) {
+        await attachCameraTo($("intVideo"), $("intCamOff"), $("intCamToggleBtn"));
+      }
+
+      beginBtn.disabled = false;
+      beginBtn.textContent = "Begin interview";
+
+      state.intRunning = true;
+      state.intDone = false;
+      state.intAnswers = [];
+      state.intQIndex = 0;
+      state.intElapsedSec = 0;
+      state.intSessionStarted = false;
+      state.intFinishAfterCurrent = false;
+
+      $("intIntroBox").classList.add("hidden");
+      $("intActiveArea").classList.remove("hidden");
+      $("intReviewCard").classList.add("hidden");
+      $("intError").classList.add("hidden");
+      $("intProgress").classList.remove("over");
+      $("intProgress").style.width = "0%";
+      $("intSessionClock").textContent = "00:00";
+      $("intCue").classList.add("hidden");
+
+      showCurrentQuestion();
+    });
+
+    function saveCurrentAnswer(skipped) {
+      if (state.intCurrentInterim.trim() && !skipped) {
+        state.intCurrentSegments.push({ timeSec: state.intElapsedSec, text: state.intCurrentInterim.trim() });
+        state.intCurrentInterim = "";
+      }
+      const durationSec = state.intQStartMs > 0
+        ? Math.max(0, Math.round((Date.now() - state.intQStartMs) / 1000))
+        : 0;
+      const answerText = skipped ? "" : state.intCurrentSegments.map((s) => s.text).join(" ").trim();
+      state.intAnswers.push({
+        question: state.questions[state.intQIndex],
+        answer: answerText,
+        durationSec,
+        skipped
+      });
+    }
+
+    function advanceInterview(skipped) {
+      if (window.speechSynthesis) window.speechSynthesis.cancel();
+      stopRecognition();
+      state.intAnswering = false;
+      state.intSpeaking = false;
+      saveCurrentAnswer(skipped);
+      if (state.intFinishAfterCurrent || state.intQIndex >= state.questions.length - 1) {
+        finishInterview();
+      } else {
+        state.intQIndex++;
+        showCurrentQuestion();
+      }
+    }
+
+    function finishInterview() {
+      state.intRunning = false;
+      state.intAnswering = false;
+      state.intSpeaking = false;
+      state.intDone = true;
+      clearInterval(state.intTimerId);
+      stopRecognition();
+      if (window.speechSynthesis) window.speechSynthesis.cancel();
+
+      $("intActiveArea").classList.add("hidden");
+      $("intEndConfirm").classList.add("hidden");
+      renderInterviewReview();
+      unlockStep(5);
+    }
+
+    $("startAnsweringNowBtn").addEventListener("click", () => {
+      if (window.speechSynthesis) window.speechSynthesis.cancel();
+      beginListeningForCurrentAnswer(state.intQStartMs > 0);
+    });
+
+    $("intNextQBtn").addEventListener("click", () => advanceInterview(false));
+    $("intSkipQBtn").addEventListener("click", () => advanceInterview(true));
+    $("intEndBtn").addEventListener("click", () => $("intEndConfirm").classList.remove("hidden"));
+    $("intEndNoBtn").addEventListener("click", () => $("intEndConfirm").classList.add("hidden"));
+    $("intEndYesBtn").addEventListener("click", () => {
+      saveCurrentAnswer(false);
+      finishInterview();
+    });
+
+    $("repeatQBtn").addEventListener("click", () => {
+      const q = state.questions[state.intQIndex];
+      if (!q || state.ttsMuted || !window.speechSynthesis) return;
+      const hadStarted = state.intQStartMs > 0;
+      stopRecognition();
+      state.intAnswering = false;
+      state.intSpeaking = true;
+      $("intAnswerTimer").textContent = "Examiner speaking...";
+      $("startAnsweringNowBtn").classList.remove("hidden");
+      const qIdxAtSpeak = state.intQIndex;
+      speakText(q, false, () => {
+        if (state.intRunning && state.intQIndex === qIdxAtSpeak && !state.intAnswering) {
+          beginListeningForCurrentAnswer(hadStarted);
+        }
+      });
+    });
+
+    $("muteVoiceBtn").addEventListener("click", () => {
+      state.ttsMuted = !state.ttsMuted;
+      $("muteVoiceBtn").textContent = state.ttsMuted ? "Unmute voice" : "Mute voice";
+      if (state.ttsMuted) {
+        if (window.speechSynthesis) window.speechSynthesis.cancel();
+        if (state.intRunning && state.intSpeaking && !state.intAnswering) {
+          beginListeningForCurrentAnswer(state.intQStartMs > 0);
+        }
+      }
+    });
+
+    function getAnswerPaceFlag(item) {
+      if (item.skipped) return "";
+      if (item.durationSec < 20) return "Develop more";
+      if (item.durationSec > 120) return "Get to the point sooner";
+      return "";
+    }
+
+    function renderQaListHtml(items) {
+      return items
+        .map((item, i) => {
+          const flag = getAnswerPaceFlag(item);
+          const flagHtml = flag ? `<span class="pace-flag">${escapeHtml(flag)}</span>` : "";
+          const bodyHtml = item.skipped
+            ? `<p class="muted">(Skipped)</p>`
+            : `<p>${item.answer ? highlightFillersHtml(item.answer) : "<span class='muted'>(No speech transcribed.)</span>"}</p>`;
+          return `
+            <div class="qa-log-item">
+              <div class="btn-row" style="justify-content: space-between; margin-bottom: 6px;">
+                <strong>Q${i + 1}. ${escapeHtml(item.question)}</strong>
+                <span class="small muted">${item.skipped ? "Skipped" : formatMMSS(item.durationSec)}${flagHtml}</span>
+              </div>
+              ${bodyHtml}
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    function renderInterviewReview() {
+      $("intReviewList").innerHTML = renderQaListHtml(state.intAnswers);
+      $("intReviewCard").classList.remove("hidden");
+    }
+
+    $("goToFeedbackBtn").addEventListener("click", () => {
+      unlockStep(5);
+      goToStep(5);
+    });
+
+    /* ---------- SCREEN 5: GET YOUR FEEDBACK ---------- */
+    function buildFeedbackPrompt() {
+      const a = state.presAnalysis || computePresentationAnalysis();
+      const supportBlock = state.pdfUnreadable
+        ? "The student's Support document is attached."
+        : `SUPPORT DOCUMENT (text extracted automatically from a designed PDF; the order of lines may be jumbled):\n${state.pdfFullText}`;
+
+      const essentialsSummary = a.essentials.map((e) => `${e.hit ? "[YES]" : "[NOT DETECTED]"} ${e.label}`).join("; ");
+      const fillersSummary = a.fillerList.length
+        ? a.fillerList.map(([w, c]) => `${w} (${c})`).join(", ")
+        : "none detected";
+      const supportTermsSummary = state.pdfUnreadable
+        ? "Support PDF had no readable text."
+        : `Mentioned: ${a.supportMentioned.join(", ") || "none"} | Never mentioned: ${a.supportMissed.join(", ") || "none"}`;
+
+      const interviewBlock = state.intAnswers
+        .map((item, i) => {
+          const flag = getAnswerPaceFlag(item);
+          const status = item.skipped ? "SKIPPED" : `${formatMMSS(item.durationSec)}${flag ? " - " + flag : ""}`;
+          const ans = item.skipped ? "[Skipped]" : item.answer || "[No speech transcribed]";
+          return `Q${i + 1}: ${item.question}\nAnswer (${status}): ${ans}`;
+        })
+        .join("\n\n");
+
+      return `You are an experienced, supportive jury member for the CDM (Connaissance du monde) oral exam of the French International Baccalaureate, giving feedback on a REHEARSAL. The candidate gave a 10-minute presentation of their research project with an international partner, using a Support document, then answered questions for 10 minutes. The target level is C1 English. The transcripts are automatic speech-to-text: do not judge spelling or punctuation, allow for recognition errors, and note that pronunciation cannot be assessed from a transcript. Remember the jury does not grade the Support itself, only how well the candidate uses it. Score against the official rubric below, choosing whole numbers within the bands it gives. Use exactly these headings, in this order, with nothing before the first heading:
+## Overall
+(3 sentences: overall impression and the single most important thing to work on before the exam)
+## Project presentation
+(research question, link to the portal(s), knowledge, analysis, cross-cultural references: 2 strengths with short quotes, 2 improvements with concrete examples of what to say instead)
+## Personal investment
+(how clearly they explained and justified their choices, the value of the partnership, and what the project brought to their learning and intellectual curiosity: 2 strengths with quotes, 2 improvements with examples)
+## Oral communication
+(fluency, vocabulary, syntax, interaction in the interview, use of the Support: 2 strengths, 2 improvements; mention the measured pace and fillers if relevant)
+## Use of the Support
+(how well they used and referred to their Support; useful items they never mentioned)
+## Interview: question by question
+(one line per question: did they answer it directly? strongest moment?)
+## Improved answer
+(take the weakest interview answer and show a stronger version of about 100 words, in the candidate's own voice and using their own content)
+## Provisional rubric scores
+(exactly 4 lines: Project presentation: X/6, with one-sentence reason; Personal investment: X/6, with reason; Oral communication: X/8, with reason, noting pronunciation was not assessed; Total: X/20. State that these are provisional, based on a transcript only.)
+## Next rehearsal
+(3 specific goals for next time)
+Keep it under 800 words.
+IMPORTANT FORMATTING: Put your ENTIRE reply (including all ## headings) inside a single plain-text copyable code block (using triple backticks \`\`\`text) so the student can copy it in one click. Include nothing outside the code block.
+
+OFFICIAL RUBRIC:
+${getRubric()}
+
+RESEARCH QUESTION / PROJECT TITLE:
+${state.researchQuestion}
+
+${supportBlock}
+
+PRESENTATION STATS & AUTOMATIC CHECKS:
+- Duration: ${formatMMSS(state.presElapsedSec)} (${a.timeStatus} vs 10:00 target)
+- Word count: ${a.words} | Overall pace: ${a.wpm} WPM (${a.paceNote})
+- Filler words (minimum): ${a.fillerTotal} total (${a.fillersPerMin}/min) — ${fillersSummary}
+- Pauses over 3 seconds: ${a.pauseCount}${a.pauseCount ? ` (longest: ${a.longestPause.toFixed(1)}s)` : ""}
+- Exam essentials auto-check (${a.essentialsHitCount}/5): ${essentialsSummary}
+- Support terms check: ${supportTermsSummary}
+
+PRESENTATION TRANSCRIPT:
+${state.presTranscript || "(No transcript captured.)"}
+
+INTERVIEW LOG (${formatMMSS(state.intElapsedSec)} total):
+${interviewBlock || "(No interview answers recorded.)"}`;
+    }
+
+    $("copyFPromptBtn").addEventListener("click", () => {
+      copyWithFallback(buildFeedbackPrompt(), $("copyFConfirm"), $("copyFFallback"), $("copyFFallbackBox"));
+    });
+
+    function parseFeedback(rawText) {
+      const cleaned = stripOuterCodeFences(rawText);
+      const regex = /^##\s+(.+)$/gm;
+      const matches = [...cleaned.matchAll(regex)];
+      let sections = [];
+
+      if (matches.length === 0) {
+        sections = [{ title: "Feedback", body: stripInlineMarkdown(cleaned) }];
+      } else {
+        for (let i = 0; i < matches.length; i++) {
+          const title = stripInlineMarkdown(matches[i][1].trim());
+          const start = matches[i].index + matches[i][0].length;
+          const end = i + 1 < matches.length ? matches[i + 1].index : cleaned.length;
+          const body = stripInlineMarkdown(cleaned.slice(start, end).trim());
+          sections.push({ title, body });
+        }
+      }
+
+      const scoreSec = sections.find((s) => /rubric\s+scores/i.test(s.title));
+      const src = scoreSec ? scoreSec.body : cleaned;
+      const presM = src.match(/Project\s+presentation[^0-9]*(\d+)\s*\/\s*6/i);
+      const invM = src.match(/Personal\s+investment[^0-9]*(\d+)\s*\/\s*6/i);
+      const commM = src.match(/Oral\s+communication[^0-9]*(\d+)\s*\/\s*8/i);
+      const totM = src.match(/Total[^0-9]*(\d+)\s*\/\s*20/i);
+
+      const scores =
+        presM || invM || commM || totM
+          ? {
+              presentation: presM ? `${presM[1]}/6` : "—",
+              investment: invM ? `${invM[1]}/6` : "—",
+              communication: commM ? `${commM[1]}/8` : "—",
+              total: totM ? `${totM[1]}/20` : "—"
+            }
+          : null;
+
+      return { sections, scores };
+    }
+
+    $("createReportBtn").addEventListener("click", () => {
+      const raw = $("feedbackPasteBox").value.trim();
+      const errEl = $("feedbackParseError");
+      errEl.classList.add("hidden");
+
+      if (!raw) {
+        errEl.textContent = "Paste the AI's feedback reply in the box above first.";
+        errEl.classList.remove("hidden");
+        return;
+      }
+
+      state.feedbackRaw = raw;
+      const { sections, scores } = parseFeedback(raw);
+      state.feedbackSections = sections;
+      state.scores = scores;
+
+      renderReportScreen();
+      unlockStep(6);
+      goToStep(6);
+    });
+
+    /* ---------- SCREEN 6: REPORT PREVIEW & PRINT-READY PDF ---------- */
+    function getInterviewSummaryStats() {
+      const answered = state.intAnswers.filter((a) => !a.skipped);
+      const skipped = state.intAnswers.filter((a) => a.skipped).length;
+      const avgSec = answered.length
+        ? Math.round(answered.reduce((acc, a) => acc + a.durationSec, 0) / answered.length)
+        : 0;
+      return { answeredCount: answered.length, skippedCount: skipped, avgSec };
+    }
+
+    function renderReportScreen() {
+      const a = state.presAnalysis || computePresentationAnalysis();
+      state.presAnalysis = a;
+      const iStats = getInterviewSummaryStats();
+
+      const studentTag = state.initials ? ` · Initials: ${state.initials}` : "";
+      $("reportHeaderMeta").textContent = `${todayISO()}${studentTag} · ${state.researchQuestion} · Rehearsal only, not an official grade.`;
+
+      if (state.scores) {
+        $("reportScoreWrap").classList.remove("hidden");
+        $("reportScoreTable").innerHTML = `
+          <thead><tr><th>Rubric Criterion</th><th>Provisional Score</th></tr></thead>
+          <tbody>
+            <tr><td>Project presentation (Rendre compte de son projet)</td><td>${escapeHtml(state.scores.presentation)}</td></tr>
+            <tr><td>Personal investment (Rendre compte de son engagement)</td><td>${escapeHtml(state.scores.investment)}</td></tr>
+            <tr><td>Oral communication (Communiquer à l'oral)</td><td>${escapeHtml(state.scores.communication)}</td></tr>
+            <tr class="total-row"><td>Total (provisional, transcript only)</td><td>${escapeHtml(state.scores.total)}</td></tr>
+          </tbody>
+        `;
+      } else {
+        $("reportScoreWrap").classList.add("hidden");
+      }
+
+      $("reportGlanceGrid").innerHTML = `
+        <div class="stat-card">
+          <div class="stat-label">Presentation time</div>
+          <div class="stat-value">${formatMMSS(state.presElapsedSec)}</div>
+          <div class="small muted">${escapeHtml(a.timeStatus)}</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Speaking pace</div>
+          <div class="stat-value">${a.wpm} WPM</div>
+          <div class="small muted">${a.words} words</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Fillers / min</div>
+          <div class="stat-value">${a.fillersPerMin}</div>
+          <div class="small muted">${a.fillerTotal} total (min.)</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Long pauses (&gt;3s)</div>
+          <div class="stat-value">${a.pauseCount}</div>
+          <div class="small muted">${a.pauseCount ? "Longest: " + a.longestPause.toFixed(1) + "s" : "None"}</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Exam essentials</div>
+          <div class="stat-value">${a.essentialsHitCount} of 5</div>
+          <div class="small muted">Auto-checked</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Interview</div>
+          <div class="stat-value">${iStats.answeredCount} / ${state.intAnswers.length}</div>
+          <div class="small muted">${iStats.skippedCount} skipped · avg ${formatMMSS(iStats.avgSec)}</div>
+        </div>
+      `;
+
+      $("reportFeedbackPreview").innerHTML = state.feedbackSections
+        .map(
+          (sec) => `
+          <div class="feedback-section">
+            <h3>${escapeHtml(sec.title)}</h3>
+            <p style="white-space: pre-wrap;">${escapeHtml(sec.body)}</p>
+          </div>
+        `
+        )
+        .join("");
+
+      if (!state.pdfUnreadable && (a.supportMentioned.length || a.supportMissed.length)) {
+        $("reportSupportWrap").classList.remove("hidden");
+        $("reportSupportMentioned").innerHTML = a.supportMentioned.length
+          ? a.supportMentioned.map((t) => `<span class="chip ok">✓ ${escapeHtml(t)}</span>`).join("")
+          : `<span class="small muted">None matched automatically.</span>`;
+        $("reportSupportMissed").innerHTML = a.supportMissed.length
+          ? a.supportMissed.map((t) => `<span class="chip warn">${escapeHtml(t)}</span>`).join("")
+          : `<span class="small muted">All extracted terms mentioned.</span>`;
+      } else {
+        $("reportSupportWrap").classList.add("hidden");
+      }
+
+      $("reportInterviewLog").innerHTML = renderQaListHtml(state.intAnswers);
+
+      $("reportPresAppendix").innerHTML = state.presTranscript
+        ? highlightFillersHtml(state.presTranscript)
+        : "<span class='muted'>(No transcript captured.)</span>";
+    }
+
+    // Print-ready US Letter PDF Report (jsPDF)
+    $("downloadPdfBtn").addEventListener("click", () => {
+      if (!window.jspdf || !window.jspdf.jsPDF) return;
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ orientation: "portrait", unit: "pt", format: "letter" });
+
+      const a = state.presAnalysis || computePresentationAnalysis();
+      const iStats = getInterviewSummaryStats();
+
+      const margin = 54;
+      const pageW = 612;
+      const pageH = 792;
+      const maxW = pageW - margin * 2;
+      const bottomLimit = pageH - margin - 18;
+      let y = margin;
+
+      doc.setFillColor(29, 53, 102);
+      doc.rect(0, 0, pageW / 3, 6, "F");
+      doc.setFillColor(106, 44, 112);
+      doc.rect(pageW / 3, 0, pageW / 3, 6, "F");
+      doc.setFillColor(198, 43, 61);
+      doc.rect((pageW / 3) * 2, 0, pageW / 3, 6, "F");
+
+      function ensureSpace(neededPt) {
+        if (y + neededPt > bottomLimit) {
+          doc.addPage();
+          y = margin;
+        }
+      }
+
+      function addHeading(text) {
+        ensureSpace(54);
+        y += 4;
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(12.5);
+        doc.setTextColor(106, 44, 112);
+        doc.text(text, margin, y);
+        y += 6;
+        doc.setDrawColor(229, 221, 210);
+        doc.setLineWidth(0.75);
+        doc.line(margin, y, pageW - margin, y);
+        y += 14;
+        doc.setTextColor(34, 28, 41);
+      }
+
+      function addParagraph(text, fontSize = 10, isMuted = false) {
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(fontSize);
+        doc.setTextColor(isMuted ? 95 : 34, isMuted ? 86 : 28, isMuted ? 105 : 41);
+        const lines = doc.splitTextToSize(text || "", maxW);
+        const lineH = fontSize * 1.42;
+        for (const line of lines) {
+          ensureSpace(lineH);
+          doc.text(line, margin, y);
+          y += lineH;
+        }
+        y += 6;
+      }
+
+      function addTranscriptWithBoldFillers(rawText, fontSize = 9.5) {
+        const lineH = fontSize * 1.45;
+        doc.setFontSize(fontSize);
+        doc.setTextColor(34, 28, 41);
+
+        const parts = [];
+        let lastIdx = 0;
+        FILLER_REGEX.lastIndex = 0;
+        let m;
+        while ((m = FILLER_REGEX.exec(rawText)) !== null) {
+          if (m.index > lastIdx) parts.push({ text: rawText.slice(lastIdx, m.index), bold: false });
+          parts.push({ text: m[0], bold: true });
+          lastIdx = m.index + m[0].length;
+        }
+        if (lastIdx < rawText.length) parts.push({ text: rawText.slice(lastIdx), bold: false });
+
+        const tokens = [];
+        parts.forEach((p) => {
+          (p.text.match(/\S+\s*|\s+/g) || []).forEach((tok) => {
+            tokens.push({ text: tok, bold: p.bold });
+          });
+        });
+
+        let curX = margin;
+        ensureSpace(lineH);
+        tokens.forEach((tok) => {
+          doc.setFont("helvetica", tok.bold ? "bold" : "normal");
+          const w = doc.getTextWidth(tok.text);
+          if (curX + w > margin + maxW && curX > margin) {
+            y += lineH;
+            ensureSpace(lineH);
+            curX = margin;
+            const trimmed = tok.text.replace(/^\s+/, "");
+            doc.text(trimmed, curX, y);
+            curX += doc.getTextWidth(trimmed);
+          } else {
+            doc.text(tok.text, curX, y);
+            curX += w;
+          }
+        });
+        y += lineH + 6;
+      }
+
+      // 1. Header
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(17);
+      doc.setTextColor(29, 53, 102);
+      doc.text("CDM mock oral exam: rehearsal feedback", margin, y);
+      y += 18;
+
+      const metaLine = `Date: ${todayISO()}${state.initials ? "   |   Initials: " + state.initials : ""}   |   Rehearsal only, not an official grade.`;
+      addParagraph(metaLine, 9, true);
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(10.5);
+      doc.setTextColor(34, 28, 41);
+      const rqLines = doc.splitTextToSize("Research question: " + state.researchQuestion, maxW);
+      rqLines.forEach((l) => {
+        ensureSpace(15);
+        doc.text(l, margin, y);
+        y += 15;
+      });
+      y += 6;
+
+      // 2. Provisional Score Table
+      if (state.scores) {
+        addHeading("Provisional rubric scores");
+        const rows = [
+          ["Project presentation (Rendre compte de son projet)", state.scores.presentation],
+          ["Personal investment (Rendre compte de son engagement)", state.scores.investment],
+          ["Oral communication (Communiquer a l'oral)", state.scores.communication],
+          ["Total (provisional, transcript only)", state.scores.total]
+        ];
+        const rowH = 22;
+        ensureSpace(rowH * (rows.length + 1) + 10);
+
+        doc.setFillColor(235, 240, 249);
+        doc.rect(margin, y - 14, maxW, rowH, "F");
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(9.5);
+        doc.setTextColor(29, 53, 102);
+        doc.text("Rubric Criterion", margin + 8, y);
+        doc.text("Score", pageW - margin - 8, y, { align: "right" });
+        y += rowH;
+
+        rows.forEach((r, idx) => {
+          const isTotal = idx === rows.length - 1;
+          if (isTotal) {
+            doc.setFillColor(245, 236, 247);
+            doc.rect(margin, y - 14, maxW, rowH, "F");
+          }
+          doc.setDrawColor(229, 221, 210);
+          doc.line(margin, y - 14, pageW - margin, y - 14);
+          doc.setFont("helvetica", isTotal ? "bold" : "normal");
+          doc.setTextColor(isTotal ? 106 : 34, isTotal ? 44 : 28, isTotal ? 112 : 41);
+          doc.text(r[0], margin + 8, y);
+          doc.text(r[1], pageW - margin - 8, y, { align: "right" });
+          y += rowH;
+        });
+        doc.line(margin, y - 14, pageW - margin, y - 14);
+        y += 4;
+      }
+
+      // 3. At a glance
+      addHeading("At a glance");
+      const glanceText =
+        `Presentation time: ${formatMMSS(state.presElapsedSec)} (${a.timeStatus})   |   Speaking pace: ${a.wpm} WPM (${a.words} words)\n` +
+        `Fillers per minute: ${a.fillersPerMin} (${a.fillerTotal} total, minimum)   |   Long pauses (>3s): ${a.pauseCount}${a.pauseCount ? " (longest " + a.longestPause.toFixed(1) + "s)" : ""}\n` +
+        `Exam essentials ticked: ${a.essentialsHitCount} of 5   |   Interview: ${iStats.answeredCount} answered, ${iStats.skippedCount} skipped   |   Avg. answer: ${formatMMSS(iStats.avgSec)}`;
+      addParagraph(glanceText, 9.5, false);
+
+      // 4. AI Feedback section by section
+      state.feedbackSections.forEach((sec) => {
+        addHeading(sec.title);
+        addParagraph(sec.body, 10, false);
+      });
+
+      // 5. Support terms mentioned / never mentioned
+      if (!state.pdfUnreadable && (a.supportMentioned.length || a.supportMissed.length)) {
+        addHeading("Support terms mentioned / never mentioned");
+        addParagraph("Mentioned from your Support: " + (a.supportMentioned.join(", ") || "None matched automatically."), 9.5, false);
+        addParagraph("Never mentioned from your Support: " + (a.supportMissed.join(", ") || "None."), 9.5, false);
+      }
+
+      // 6. Interview log
+      addHeading("Interview log");
+      state.intAnswers.forEach((item, i) => {
+        const flag = getAnswerPaceFlag(item);
+        const qHeader = `Q${i + 1} (${item.skipped ? "Skipped" : formatMMSS(item.durationSec)}${flag ? " — " + flag : ""}): ${item.question}`;
+        ensureSpace(44);
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(10);
+        doc.setTextColor(29, 53, 102);
+        const qLines = doc.splitTextToSize(qHeader, maxW);
+        qLines.forEach((l) => {
+          ensureSpace(14);
+          doc.text(l, margin, y);
+          y += 14;
+        });
+        addParagraph(item.skipped ? "(Skipped)" : item.answer || "(No speech transcribed.)", 9.5, item.skipped);
+      });
+
+      // 7. Appendix: Full presentation transcript with filler words in bold
+      addHeading("Appendix: Full presentation transcript");
+      addParagraph("Note: Filler words appear in bold. Speech-to-text adds no punctuation and hides most 'um' and 'uh'.", 8.5, true);
+      if (state.presTranscript) {
+        addTranscriptWithBoldFillers(state.presTranscript, 9.5);
+      } else {
+        addParagraph("(No transcript captured.)", 9.5, true);
+      }
+
+      const totalPages = doc.internal.getNumberOfPages();
+      for (let p = 1; p <= totalPages; p++) {
+        doc.setPage(p);
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(8.5);
+        doc.setTextColor(95, 86, 105);
+        doc.text("CDM Mock Oral Exam — Rehearsal feedback", margin, pageH - 26);
+        doc.text(`Page ${p} of ${totalPages}`, pageW - margin, pageH - 26, { align: "right" });
+      }
+
+      const safeInitials = (state.initials || "student").replace(/[^a-zA-Z0-9._-]/g, "");
+      doc.save(`CDM mock exam feedback - ${safeInitials} - ${todayISO()}.pdf`);
+    });
+
+    // Download Transcripts (.txt)
+    $("downloadTxtBtn").addEventListener("click", () => {
+      const lines = [
+        "CDM MOCK ORAL EXAM — TRANSCRIPTS",
+        `Date: ${todayISO()}`,
+        `Research question: ${state.researchQuestion}`,
+        state.initials ? `Initials: ${state.initials}` : "",
+        "",
+        `=== PRESENTATION (${formatMMSS(state.presElapsedSec)}) ===`,
+        state.presTranscript || "(No transcript captured.)",
+        "",
+        "=== INTERVIEW ===",
+        ...state.intAnswers.map(
+          (a, i) =>
+            `Q${i + 1} (${a.skipped ? "Skipped" : formatMMSS(a.durationSec)}): ${a.question}\nA: ${
+              a.skipped ? "[Skipped]" : a.answer || "[No speech transcribed]"
+            }\n`
+        )
+      ].filter((l) => l !== null);
+
+      const blob = new Blob([lines.join("\n")], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      const safeInitials = (state.initials || "student").replace(/[^a-zA-Z0-9._-]/g, "");
+      a.href = url;
+      a.download = `CDM transcripts - ${safeInitials} - ${todayISO()}.txt`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    });
+
+    // Start a New Mock Exam (also re-rolls the random examiner for the next rehearsal)
+    $("newExamBtn").addEventListener("click", () => $("newExamConfirm").classList.remove("hidden"));
+    $("newExamNoBtn").addEventListener("click", () => $("newExamConfirm").classList.add("hidden"));
+    $("newExamYesBtn").addEventListener("click", () => {
+      stopRecognition();
+      stopCameraStream();
+      clearInterval(state.presTimerId);
+      clearInterval(state.intTimerId);
+
+      state.maxUnlockedStep = 1;
+      state.researchQuestion = "";
+      state.initials = "";
+      state.pdfDoc = null;
+      state.pdfFileName = "";
+      state.pdfNumPages = 0;
+      state.pdfPagesText = [];
+      state.pdfFullText = "";
+      state.pdfUnreadable = false;
+      state.presSegments = [];
+      state.presPauses = [];
+      state.presTranscript = "";
+      state.presElapsedSec = 0;
+      state.presDone = false;
+      state.presAnalysis = null;
+      state.questions = [];
+      state.intAnswers = [];
+      state.intElapsedSec = 0;
+      state.intDone = false;
+      state.feedbackRaw = "";
+      state.feedbackSections = [];
+      state.scores = null;
+      state.sessionRandomGender = Math.random() < 0.5 ? "female" : "male";
+      updateExaminerBadge();
+
+      $("researchQuestionInput").value = "";
+      $("initialsInput").value = "";
+      $("pdfStatus").classList.add("hidden");
+      $("pdfThumbs").innerHTML = "";
+      $("presAnalysisCard").classList.add("hidden");
+      $("presTranscriptBox").textContent = "";
+      $("presClock").textContent = "00:00";
+      $("presProgress").style.width = "0%";
+      $("questionsPasteBox").value = "";
+      $("questionsReadyBox").classList.add("hidden");
+      $("intIntroBox").classList.remove("hidden");
+      $("intActiveArea").classList.add("hidden");
+      $("intReviewCard").classList.add("hidden");
+      $("feedbackPasteBox").value = "";
+      $("newExamConfirm").classList.add("hidden");
+
+      updateStartButtonState();
+      goToStep(1);
+    });
+  </script>
+</body>
+</html>
